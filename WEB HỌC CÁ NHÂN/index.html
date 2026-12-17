@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1120">
+  <title>Tự Học · Study Tracker</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="app-shell">
+    <!-- Compact Header -->
+    <header class="app-header">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1 class="text-lg font-bold tracking-tight truncate">Tự Học</h1>
+      </div>
+      <div class="header-stats">
+        <div class="header-stat-pill">
+          <i data-lucide="clock" class="w-4 h-4 accent-icon shrink-0"></i>
+          <span class="text-xs text-secondary">Hôm nay:</span>
+          <span id="header-today-time" class="mono-num text-sm font-semibold text-primary">0 phút</span>
+        </div>
+        <div class="header-stat-pill">
+          <i data-lucide="flame" class="w-4 h-4 accent-icon shrink-0"></i>
+          <span class="text-xs text-secondary">Streak:</span>
+          <span id="header-streak-count" class="mono-num text-sm font-semibold accent-text">0 ngày</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 12-Col Desktop / 1-Col Mobile Grid (Mobile DOM Order) -->
+    <main class="app-main-grid">
+      <!-- 1. Đồng hồ (Mobile #1, Desktop cols 6-12 row 1) -->
+      <section id="section-timer" aria-label="Đồng hồ đếm ngược">
+        <div id="timer-fullscreen-container" class="timer-fullscreen-container">
+          <div id="timer-card" class="glass-card timer-card p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <!-- Mode switch -->
+              <div class="mode-switch" role="tablist" aria-label="Chế độ đồng hồ">
+                <button type="button" id="btn-mode-study" class="mode-btn is-active" role="tab" aria-selected="true">
+                  Study
+                </button>
+                <button type="button" id="btn-mode-break" class="mode-btn" role="tab" aria-selected="false">
+                  Break
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-fullscreen" class="icon-btn" title="Phóng toàn màn hình (F)" aria-label="Phóng toàn màn hình">
+                  <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Countdown Digits -->
+            <div class="timer-display-wrap">
+              <div id="timer-display" class="timer-digits mono-num" aria-live="off">00:25:00</div>
+              <p id="timer-status-label" class="text-xs text-secondary mt-1.5">Sẵn sàng học · Nhấn Start hoặc Space</p>
+            </div>
+
+            <!-- Duration Chips + Break Turns Indicator -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-5">
+              <div id="timer-chips-wrap" class="flex flex-wrap items-center justify-center gap-2">
+                <!-- Rendered by JS -->
+              </div>
+              <div id="break-turns-indicator" class="break-turns-pill" aria-label="Lượt nghỉ hôm nay">
+                <span class="text-xs text-secondary">Lượt nghỉ: <span id="break-turns-text" class="mono-num text-primary font-medium">0/2</span></span>
+                <span id="break-turns-dots" class="inline-flex items-center gap-1" aria-hidden="true">
+                  <span class="break-dot"></span>
+                  <span class="break-dot"></span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Custom Duration Input -->
+            <form id="custom-duration-form" class="hidden mt-3 flex items-center justify-center gap-2">
+              <label for="input-custom-minutes" class="sr-only">Số phút tự chỉnh (1 đến 180)</label>
+              <input
+                type="number"
+                id="input-custom-minutes"
+                min="1"
+                max="180"
+                step="1"
+                inputmode="numeric"
+                placeholder="1–180 phút"
+                class="app-input mono-num w-28 text-center"
+              >
+              <button type="submit" class="btn-secondary text-xs px-3 py-2">Đặt</button>
+            </form>
+
+            <!-- Primary Controls -->
+            <div class="flex items-center justify-center gap-3 mt-5">
+              <button type="button" id="btn-timer-start-pause" class="btn-accent px-6 py-2.5 font-semibold text-sm flex items-center gap-2">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span>Start</span>
+              </button>
+              <button type="button" id="btn-timer-reset" class="btn-secondary px-4 py-2.5 text-sm flex items-center gap-2">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>Reset</span>
+              </button>
+            </div>
+
+            <!-- Active Task Selector Pill -->
+            <div class="mt-5 pt-4 border-t border-white/10 relative">
+              <div class="flex items-center justify-center">
+                <button type="button" id="btn-active-task-pill" class="active-task-pill">
+                  <i data-lucide="book-open" class="w-3.5 h-3.5 accent-icon shrink-0"></i>
+                  <span class="text-xs text-secondary shrink-0">Đang học:</span>
+                  <span id="active-task-label" class="text-xs font-semibold text-primary truncate">Học tự do</span>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-secondary shrink-0"></i>
+                </button>
+              </div>
+              <div id="quick-task-dropdown" class="quick-task-dropdown hidden" role="listbox" aria-label="Chọn nhanh task đang học">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Shared Overlay Component (inside fullscreen container so it covers fullscreen & normal viewport) -->
+          <div id="app-overlay" class="fixed inset-0 z-50 backdrop-blur-xl bg-slate-950/80 hidden items-center justify-center p-6" role="alertdialog" aria-modal="true" aria-labelledby="app-overlay-title">
+            <div class="glass-card max-w-lg w-full p-6 sm:p-8 text-center">
+              <div id="app-overlay-icon-wrap" class="w-14 h-14 rounded-full border border-white/10 bg-white/5 flex items-center justify-center mx-auto mb-5"></div>
+              <h2 id="app-overlay-title" class="text-3xl sm:text-5xl font-bold text-primary leading-tight"></h2>
+              <p id="app-overlay-subtitle" class="text-sm sm:text-base text-secondary mt-3 hidden"></p>
+              <p id="app-overlay-note" class="mono-num text-xs sm:text-sm accent-text mt-2 hidden"></p>
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mt-7">
+                <button type="button" id="app-overlay-primary" class="btn-accent w-full sm:w-auto px-6 py-3 font-semibold text-sm sm:text-base"></button>
+                <button type="button" id="app-overlay-secondary" class="btn-secondary w-full sm:w-auto px-6 py-3 text-sm sm:text-base hidden"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Task (Mobile #2, Desktop cols 1-5 row 2) -->
+      <section id="section-tasks" class="glass-card p-5" aria-label="Quản lý Task">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="check-square" class="w-4 h-4 accent-icon shrink-0"></i>
+            <h2 class="text-base font-semibold text-primary truncate">Task</h2>
+            <span id="tasks-count-label" class="mono-num text-xs text-secondary">0 việc</span>
+          </div>
+          <button type="button" id="btn-clear-completed-tasks" class="btn-ghost text-xs px-2.5 py-1.5 flex items-center gap-1.5 text-secondary shrink-0 disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Xóa task đã hoàn thành</span>
+          </button>
+        </div>
+
+        <form id="form-add-task" class="flex flex-col sm:flex-row gap-2 mb-4">
+          <input
+            type="text"
+            id="input-task-name"
+            placeholder="Tên môn / đầu việc..."
+            maxlength="120"
+            required
+            class="app-input flex-1 min-w-0"
+          >
+          <div class="flex gap-2">
+            <input
+              type="number"
+              id="input-task-hours"
+              min="0.5"
+              max="2000"
+              step="0.5"
+              inputmode="decimal"
+              placeholder="Giờ dự kiến"
+              class="app-input mono-num w-28 sm:w-28"
+            >
+            <button type="submit" class="btn-accent px-3.5 py-2 text-sm font-semibold shrink-0 flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Thêm</span>
+            </button>
+          </div>
+        </form>
+
+        <div id="task-list" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- 3. Study Streak (Mobile #3, Desktop cols 1-5 row 1) -->
+      <section id="section-streak" class="glass-card p-5" aria-label="Lịch Study Streak">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="calendar-days" class="w-4 h-4 accent-icon shrink-0"></i>
+            <h2 id="streak-month-title" class="text-base font-semibold text-primary">Tháng 12/2026</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-prev-month" class="icon-btn" aria-label="Tháng trước">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <button type="button" id="btn-today-month" class="btn-secondary text-xs px-2.5 py-1.5">
+              Hôm nay
+            </button>
+            <button type="button" id="btn-next-month" class="icon-btn" aria-label="Tháng sau">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>T2</span>
+          <span>T3</span>
+          <span>T4</span>
+          <span>T5</span>
+          <span>T6</span>
+          <span>T7</span>
+          <span>CN</span>
+        </div>
+
+        <div id="streak-calendar-grid" class="calendar-grid" role="grid" aria-label="Lưới ngày học">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Legend -->
+        <div class="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-secondary">
+          <span>Đạt ≥ <span class="mono-num text-primary">30p</span> · Không tính Break</span>
+          <div class="flex items-center gap-1.5">
+            <span>Ít</span>
+            <span class="legend-box streak-0" title="< 30 phút"></span>
+            <span class="legend-box streak-1" title="≥ 30 phút (L1)"></span>
+            <span class="legend-box streak-2" title="≥ 90 phút (L2)"></span>
+            <span class="legend-box streak-3" title="≥ 180 phút (L3)"></span>
+            <span class="legend-box streak-4" title="≥ 300 phút (L4)"></span>
+            <span>Nhiều</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Document (Mobile #4, Desktop cols 6-12 row 2) -->
+      <section id="section-docs" class="glass-card p-5" aria-label="Tài liệu học tập">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="folder-open" class="w-4 h-4 accent-icon shrink-0"></i>
+            <h2 class="text-base font-semibold text-primary truncate">Document</h2>
+          </div>
+          <button type="button" id="btn-toggle-add-group" class="btn-secondary text-xs px-3 py-1.5 flex items-center gap-1.5 shrink-0">
+            <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+            <span>Nhóm mới</span>
+          </button>
+        </div>
+
+        <form id="form-add-doc-group" class="hidden flex gap-2 mb-4">
+          <input
+            type="text"
+            id="input-doc-group-name"
+            placeholder="Tên nhóm (VD: Môn A, Tài liệu chung...)"
+            maxlength="80"
+            required
+            class="app-input flex-1 min-w-0"
+          >
+          <button type="submit" class="btn-accent px-3.5 py-2 text-xs font-semibold shrink-0">Tạo</button>
+          <button type="button" id="btn-cancel-add-group" class="btn-secondary px-3 py-2 text-xs shrink-0">Hủy</button>
+        </form>
+
+        <div id="doc-bulk-actions" class="flex items-center justify-end gap-2 mb-3 hidden">
+          <button type="button" id="btn-collapse-all-docs" class="btn-ghost text-xs px-2 py-1">Thu gọn tất cả</button>
+          <button type="button" id="btn-expand-all-docs" class="btn-ghost text-xs px-2 py-1">Mở rộng tất cả</button>
+        </div>
+
+        <div id="doc-groups-list" class="space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- 5. Kế hoạch lớn (Mobile #5, Desktop full-width below Row 2, collapsed by default via Collapsible) -->
+      <section id="section-plans" class="glass-card" aria-label="Kế hoạch lớn">
+        <!-- Rendered by JS via Collapsible -->
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-export-json" class="btn-secondary text-xs px-3 py-2 flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Xuất dữ liệu (.json)</span>
+        </button>
+        <button type="button" id="btn-import-json" class="btn-secondary text-xs px-3 py-2 flex items-center gap-1.5">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>Nhập dữ liệu</span>
+        </button>
+        <input type="file" id="input-import-file" accept=".json,application/json" class="hidden">
+        <button type="button" id="btn-seed-sample" class="btn-ghost text-xs px-2.5 py-2">
+          Nạp dữ liệu mẫu
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button type="button" id="btn-toggle-fast-mode" class="fast-mode-toggle" role="switch" aria-checked="false">
+          <span class="toggle-track" aria-hidden="true">
+            <span class="toggle-thumb"></span>
+          </span>
+          <span class="text-xs text-secondary">Chế độ thử: <span class="mono-num text-primary">1 giây = 1 phút</span></span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Level 1: Shared Hover Tooltip (Desktop hover only) -->
+  <div id="streak-tooltip" class="streak-tooltip hidden" role="tooltip"></div>
+
+  <!-- Level 2 & 3: Day Detail Modal (Desktop) / Bottom Sheet (Mobile) -->
+  <div id="day-detail-modal" class="app-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="day-detail-title">
+    <div id="day-detail-panel" class="day-detail-panel glass-card">
+      <div class="sheet-grabber sm:hidden" aria-hidden="true"></div>
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="min-w-0">
+          <h3 id="day-detail-title" class="text-base sm:text-lg font-bold text-primary">Thứ 5, 17/12/2026</h3>
+          <p id="day-detail-total" class="mono-num text-xs sm:text-sm accent-text mt-0.5">Tổng: 0 phút</p>
+        </div>
+        <button type="button" id="btn-close-day-detail" class="icon-btn shrink-0" aria-label="Đóng chi tiết ngày">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="day-detail-periods" class="space-y-2.5">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Mode Modal -->
+  <div id="import-modal" class="app-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="glass-card max-w-md w-full p-5 sm:p-6">
+      <h3 id="import-modal-title" class="text-base font-bold text-primary mb-2">Nhập dữ liệu sao lưu</h3>
+      <p id="import-modal-summary" class="text-xs sm:text-sm text-secondary mb-5"></p>
+      <div class="space-y-2.5 mb-5">
+        <label class="import-option-card">
+          <input type="radio" name="import-mode" value="merge" checked class="accent-radio">
+          <div>
+            <div class="text-sm font-semibold text-primary">Gộp (Mặc định)</div>
+            <div class="text-xs text-secondary">Hợp nhất theo ID, giữ bản mới nhất để đồng bộ không mất dữ liệu.</div>
+          </div>
+        </label>
+        <label class="import-option-card">
+          <input type="radio" name="import-mode" value="overwrite" class="accent-radio">
+          <div>
+            <div class="text-sm font-semibold text-primary">Ghi đè</div>
+            <div class="text-xs text-secondary">Thay thế toàn bộ dữ liệu hiện tại bằng nội dung từ file JSON.</div>
+          </div>
+        </label>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="btn-cancel-import" class="btn-secondary px-4 py-2 text-xs sm:text-sm">Hủy</button>
+        <button type="button" id="btn-confirm-import" class="btn-accent px-4 py-2 text-xs sm:text-sm font-semibold">Xác nhận nhập</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Confirmation Modal -->
+  <div id="confirm-modal" class="app-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="glass-card max-w-sm w-full p-5 sm:p-6">
+      <h3 id="confirm-modal-title" class="text-base font-bold text-primary mb-2">Xác nhận</h3>
+      <p id="confirm-modal-message" class="text-xs sm:text-sm text-secondary mb-5"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="btn-cancel-confirm" class="btn-secondary px-4 py-2 text-xs sm:text-sm">Hủy</button>
+        <button type="button" id="btn-accept-confirm" class="btn-accent px-4 py-2 text-xs sm:text-sm font-semibold">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Notification Toast -->
+  <div id="app-toast" class="app-toast hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1749,7 +1749,7 @@
           <span class="text-xs text-secondary">Chế độ thử: <span class="mono-num text-primary">1 giây = 1 phút</span></span>
         </button>
         <span class="text-xs text-secondary opacity-40 hidden sm:inline" aria-hidden="true">·</span>
-        <span id="footer-build-id" class="mono-num text-[11px] text-secondary">build: 2026-12-18 13:55</span>
+        <span id="footer-build-id" class="mono-num text-[11px] text-secondary">build: 2026-12-18 14:55</span>
         <button type="button" id="btn-open-diagnostics" class="btn-ghost text-[11px] px-2 py-1 text-secondary">Chẩn đoán</button>
       </div>
     </footer>
@@ -1955,7 +1955,7 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-    const BUILD_ID = '2026-12-18 13:55';
+    const BUILD_ID = '2026-12-18 14:55';
 
     // Dán cấu hình Firebase vào đây
     const firebaseConfig = {
@@ -2001,6 +2001,8 @@
       initErrorCode: '',
       initErrorMessage: '',
       authStateStatus: 'Chưa đăng nhập',
+      authServiceCheck: 'Chưa kiểm tra',
+      domainAuthorizedCheck: 'Chưa kiểm tra',
       lastErrorCode: '',
       lastErrorMessage: ''
     };
@@ -2636,7 +2638,13 @@
       const code = (err && err.code) ? String(err.code) : 'unknown-error';
       const message = (err && err.message) ? String(err.message) : String(err || 'Lỗi không xác định');
       let hint = '';
-      if (code === 'auth/unauthorized-domain') {
+      if (code === 'auth/configuration-not-found' || message.includes('CONFIGURATION_NOT_FOUND')) {
+        hint = 'Gợi ý: Dự án Firebase chưa bật Authentication. Vào Firebase Console → Authentication → bấm "Bắt đầu" (Get started) → Sign-in method → bật Google → Lưu.';
+      } else if (code === 'auth/internal-error') {
+        hint = 'Gợi ý: Kiểm tra đã bật Authentication (Get started) + bật Google Sign-in và thêm tên miền hiện tại vào Authorized domains trong Firebase Console.';
+      } else if (code === 'auth/api-key-not-valid.-please-pass-a-valid-api-key.' || code === 'auth/invalid-api-key') {
+        hint = 'Gợi ý: apiKey trong firebaseConfig không hợp lệ hoặc bị hạn chế.';
+      } else if (code === 'auth/unauthorized-domain') {
         hint = `Gợi ý: Thêm codocvuong1.github.io (và "${window.location.hostname || window.location.origin}") vào Firebase Console → Authentication → Settings → Authorized domains.`;
       } else if (code === 'auth/popup-blocked') {
         hint = 'Gợi ý: Trình duyệt đang chặn cửa sổ bật lên — hãy cho phép popup cho trang này rồi bấm đăng nhập lại.';
@@ -2646,6 +2654,48 @@
         hint = 'Gợi ý: Chưa publish Firestore Rules cho phép người dùng đọc/ghi users/{uid}.';
       }
       return hint ? `[${code}] ${message} — ${hint}` : `[${code}] ${message}`;
+    }
+
+    async function checkFirebaseAuthProjectStatus() {
+      if (!diagState.configValid) {
+        diagState.authServiceCheck = 'Chưa cấu hình';
+        diagState.domainAuthorizedCheck = 'Chưa cấu hình';
+        return;
+      }
+      diagState.authServiceCheck = 'Đang kiểm tra…';
+      diagState.domainAuthorizedCheck = 'Đang kiểm tra…';
+      if (!document.getElementById('diagnostics-modal').classList.contains('hidden')) {
+        renderDiagnosticsModal();
+      }
+      try {
+        const res = await fetch(
+          `https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig?key=${encodeURIComponent(firebaseConfig.apiKey)}`
+        );
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          diagState.authServiceCheck = 'Đã bật ✓';
+          const host = window.location.hostname;
+          const list = Array.isArray(data.authorizedDomains) ? data.authorizedDomains : [];
+          diagState.domainAuthorizedCheck = (host && list.includes(host))
+            ? 'Đã cấp phép ✓'
+            : `Chưa có "${host || window.location.origin}" trong Authorized domains ✗`;
+        } else {
+          const msg = (data && data.error && data.error.message) ? String(data.error.message) : '';
+          if (msg.includes('CONFIGURATION_NOT_FOUND')) {
+            diagState.authServiceCheck = 'Chưa bật Authentication (CONFIGURATION_NOT_FOUND) ✗';
+            diagState.domainAuthorizedCheck = 'Chưa kiểm tra được (cần bật Authentication trước)';
+          } else {
+            diagState.authServiceCheck = `Lỗi HTTP ${res.status}${msg ? ': ' + msg : ''}`;
+            diagState.domainAuthorizedCheck = 'Không kiểm tra được';
+          }
+        }
+      } catch (_) {
+        diagState.authServiceCheck = 'Không kiểm tra được (offline/mạng)';
+        diagState.domainAuthorizedCheck = 'Không kiểm tra được';
+      }
+      if (!document.getElementById('diagnostics-modal').classList.contains('hidden')) {
+        renderDiagnosticsModal();
+      }
     }
 
     function renderDiagnosticsModal() {
@@ -2692,6 +2742,14 @@
             `<span class="mono-num ${diagState.initStatus === 'OK' ? 'accent-text' : 'text-primary'} break-all text-right">${escapeHtmlSafe(initLine)}</span>` +
           '</div>' +
           '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-secondary">Authentication (Server)</span>' +
+            `<span class="mono-num ${diagState.authServiceCheck.includes('✓') ? 'accent-text' : 'text-primary'} break-words text-right">${escapeHtmlSafe(diagState.authServiceCheck)}</span>` +
+          '</div>' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-secondary">Authorized domain</span>' +
+            `<span class="mono-num ${diagState.domainAuthorizedCheck.includes('✓') ? 'accent-text' : 'text-primary'} break-words text-right">${escapeHtmlSafe(diagState.domainAuthorizedCheck)}</span>` +
+          '</div>' +
+          '<div class="flex items-center justify-between gap-2">' +
             '<span class="text-secondary">onAuthStateChanged</span>' +
             `<span class="mono-num text-primary text-right break-all">${escapeHtmlSafe(diagState.authStateStatus)}</span>` +
           '</div>' +
@@ -2717,6 +2775,7 @@
         renderDiagnosticsModal();
         document.getElementById('diagnostics-modal').classList.remove('hidden');
         refreshLucide();
+        checkFirebaseAuthProjectStatus();
       });
 
       document.getElementById('btn-close-diagnostics').addEventListener('click', () => {

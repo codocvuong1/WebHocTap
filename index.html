@@ -1378,12 +1378,17 @@
         writeCanonicalToKey(target, canonical);
       }
 
-      // Chặn phím tắt Space / F / Escape của app.js khi modal di chuyển dữ liệu đang mở
+      // Chặn phím tắt Space / F / Escape của app.js khi modal hệ thống đang mở
       window.addEventListener('keydown', function (e) {
         var migModal = document.getElementById('guest-migrate-modal');
-        if (!migModal || migModal.classList.contains('hidden')) return;
+        var diagModal = document.getElementById('diagnostics-modal');
+        var migOpen = migModal && !migModal.classList.contains('hidden');
+        var diagOpen = diagModal && !diagModal.classList.contains('hidden');
+        if (!migOpen && !diagOpen) return;
+
         if (e.key === 'Escape') {
-          migModal.classList.add('hidden');
+          if (diagOpen) diagModal.classList.add('hidden');
+          if (migOpen) migModal.classList.add('hidden');
           e.stopImmediatePropagation();
           return;
         }
@@ -1736,13 +1741,16 @@
         </button>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2.5">
         <button type="button" id="btn-toggle-fast-mode" class="fast-mode-toggle" role="switch" aria-checked="false">
           <span class="toggle-track" aria-hidden="true">
             <span class="toggle-thumb"></span>
           </span>
           <span class="text-xs text-secondary">Chế độ thử: <span class="mono-num text-primary">1 giây = 1 phút</span></span>
         </button>
+        <span class="text-xs text-secondary opacity-40 hidden sm:inline" aria-hidden="true">·</span>
+        <span id="footer-build-id" class="mono-num text-[11px] text-secondary">build: 2026-12-18 13:55</span>
+        <button type="button" id="btn-open-diagnostics" class="btn-ghost text-[11px] px-2 py-1 text-secondary">Chẩn đoán</button>
       </div>
     </footer>
   </div>
@@ -1822,6 +1830,19 @@
         <button type="button" id="btn-decline-guest-migrate" class="btn-secondary px-4 py-2 text-xs sm:text-sm">Không, giữ riêng</button>
         <button type="button" id="btn-accept-guest-migrate" class="btn-accent px-4 py-2 text-xs sm:text-sm font-semibold">Tải lên &amp; gộp</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Diagnostics Modal -->
+  <div id="diagnostics-modal" class="app-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="diagnostics-modal-title">
+    <div class="glass-card max-w-md w-full p-5 sm:p-6">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <h3 id="diagnostics-modal-title" class="text-base font-bold text-primary">Chẩn đoán Firebase</h3>
+        <button type="button" id="btn-close-diagnostics" class="icon-btn shrink-0" aria-label="Đóng chẩn đoán">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="diagnostics-content" class="space-y-2.5 text-xs"></div>
     </div>
   </div>
 
@@ -1934,6 +1955,8 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
+    const BUILD_ID = '2026-12-18 13:55';
+
     // Dán cấu hình Firebase vào đây
     const firebaseConfig = {
       apiKey: "AIzaSyAtfCSCO0nd0OkczXh2uNFWJ61pyGD4Nmc",
@@ -1947,39 +1970,80 @@
     const StoreAPI = window.__selfStudyStorage;
     const loadingFlags = window.__selfStudyLoadingFlags;
 
+    function isPlaceholderValue(val) {
+      const s = String(val || '').trim();
+      if (!s) return true;
+      const upper = s.toUpperCase();
+      return (
+        upper.startsWith('YOUR_') ||
+        upper.startsWith('PASTE_') ||
+        s === '...' ||
+        s.includes('...') ||
+        (s.startsWith('<') && s.endsWith('>'))
+      );
+    }
+
     function isFirebaseConfigured(cfg) {
       if (!cfg || typeof cfg !== 'object') return false;
       const required = ['apiKey', 'authDomain', 'projectId', 'appId'];
-      for (const k of required) {
-        const val = String(cfg[k] || '').trim();
-        if (!val || val.startsWith('YOUR_')) return false;
-      }
-      return true;
+      return required.every((k) => !isPlaceholderValue(cfg[k]));
     }
+
+    const sdkLoaded = typeof initializeApp === 'function' &&
+      typeof getAuth === 'function' &&
+      typeof getFirestore === 'function';
+
+    const diagState = {
+      buildId: BUILD_ID,
+      sdkLoaded: sdkLoaded,
+      configValid: isFirebaseConfigured(firebaseConfig),
+      initStatus: 'Chưa cấu hình',
+      initErrorCode: '',
+      initErrorMessage: '',
+      authStateStatus: 'Chưa đăng nhập',
+      lastErrorCode: '',
+      lastErrorMessage: ''
+    };
 
     let app = null;
     let auth = null;
     let db = null;
     let provider = null;
 
-    if (isFirebaseConfigured(firebaseConfig)) {
-      app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
+    if (diagState.configValid) {
       try {
-        db = initializeFirestore(app, {
-          localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
-        });
-      } catch (_) {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        diagState.initStatus = 'OK';
         try {
           db = initializeFirestore(app, {
-            localCache: persistentLocalCache()
+            localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
           });
-        } catch (_2) {
-          db = getFirestore(app);
+        } catch (_) {
+          try {
+            db = initializeFirestore(app, {
+              localCache: persistentLocalCache()
+            });
+          } catch (_2) {
+            db = getFirestore(app);
+          }
         }
+      } catch (err) {
+        app = null;
+        auth = null;
+        provider = null;
+        db = null;
+        diagState.initStatus = 'Lỗi';
+        diagState.initErrorCode = (err && err.code) ? String(err.code) : 'init-error';
+        diagState.initErrorMessage = (err && err.message) ? String(err.message) : String(err || 'Không thể khởi tạo Firebase');
+        diagState.lastErrorCode = diagState.initErrorCode;
+        diagState.lastErrorMessage = diagState.initErrorMessage;
       }
+    } else {
+      diagState.initStatus = 'Chưa cấu hình';
+      diagState.authStateStatus = 'Chưa cấu hình';
     }
 
     let currentUser = null;
@@ -2318,8 +2382,15 @@
         }
       } catch (err) {
         isFlushing = false;
+        const errCode = (err && err.code) ? String(err.code) : 'firestore-sync-error';
+        const errMsg = (err && err.message) ? String(err.message) : String(err || '');
+        diagState.lastErrorCode = errCode;
+        diagState.lastErrorMessage = errMsg;
         console.warn('Firestore sync error:', err);
         setSyncStatus(navigator.onLine ? 'error' : 'offline', navigator.onLine ? 'Lỗi đồng bộ' : 'Offline');
+        if (errCode.includes('permission-denied')) {
+          showPopupNotice(formatFirebaseError(err));
+        }
       }
     }
 
@@ -2473,7 +2544,13 @@
         }
         updateSyncStatusFromFlags(snap.metadata.hasPendingWrites, snap.metadata.fromCache);
       }, (err) => {
+        const errCode = (err && err.code) ? String(err.code) : 'month-snapshot-error';
+        diagState.lastErrorCode = errCode;
+        diagState.lastErrorMessage = (err && err.message) ? String(err.message) : String(err || '');
         console.warn('Month snapshot error:', err);
+        if (errCode.includes('permission-denied')) {
+          showPopupNotice(formatFirebaseError(err));
+        }
       });
     }
 
@@ -2520,10 +2597,16 @@
           }
         }
       }, (err) => {
+        const errCode = (err && err.code) ? String(err.code) : 'meta-snapshot-error';
+        diagState.lastErrorCode = errCode;
+        diagState.lastErrorMessage = (err && err.message) ? String(err.message) : String(err || '');
         console.warn('Meta snapshot error:', err);
         loadingFlags.streak = false;
         loadingFlags.plans = false;
         setSyncStatus(navigator.onLine ? 'error' : 'offline', navigator.onLine ? 'Lỗi đồng bộ' : 'Offline');
+        if (errCode.includes('permission-denied')) {
+          showPopupNotice(formatFirebaseError(err));
+        }
         syncBridgeFromCanonical();
       });
 
@@ -2549,9 +2632,102 @@
       }
     }, 30000);
 
+    function formatFirebaseError(err) {
+      const code = (err && err.code) ? String(err.code) : 'unknown-error';
+      const message = (err && err.message) ? String(err.message) : String(err || 'Lỗi không xác định');
+      let hint = '';
+      if (code === 'auth/unauthorized-domain') {
+        hint = `Gợi ý: Thêm codocvuong1.github.io (và "${window.location.hostname || window.location.origin}") vào Firebase Console → Authentication → Settings → Authorized domains.`;
+      } else if (code === 'auth/popup-blocked') {
+        hint = 'Gợi ý: Trình duyệt đang chặn cửa sổ bật lên — hãy cho phép popup cho trang này rồi bấm đăng nhập lại.';
+      } else if (code === 'auth/operation-not-allowed') {
+        hint = 'Gợi ý: Chưa bật phương thức Google trong Firebase Console → Authentication → Sign-in method.';
+      } else if (code.includes('permission-denied')) {
+        hint = 'Gợi ý: Chưa publish Firestore Rules cho phép người dùng đọc/ghi users/{uid}.';
+      }
+      return hint ? `[${code}] ${message} — ${hint}` : `[${code}] ${message}`;
+    }
+
+    function renderDiagnosticsModal() {
+      const container = document.getElementById('diagnostics-content');
+      if (!container) return;
+      const fields = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
+      const fieldRows = fields.map((f) => {
+        const ok = !isPlaceholderValue(firebaseConfig[f]);
+        return (
+          '<div class="flex items-center justify-between py-1 border-b border-white/5">' +
+            `<span class="mono-num text-secondary">${escapeHtmlSafe(f)}</span>` +
+            `<span class="mono-num font-semibold ${ok ? 'accent-text' : 'text-secondary'}">${ok ? '✓' : '✗'}</span>` +
+          '</div>'
+        );
+      }).join('');
+
+      const initLine = diagState.initStatus === 'Lỗi'
+        ? `Lỗi (${diagState.initErrorCode}: ${diagState.initErrorMessage})`
+        : diagState.initStatus;
+
+      const lastErrHtml = diagState.lastErrorCode
+        ? `<div class="p-2.5 rounded-lg border border-white/10 bg-black/20 text-secondary break-words">` +
+            `<div class="font-semibold text-primary mb-0.5">Lỗi gần nhất</div>` +
+            `<div class="mono-num">[${escapeHtmlSafe(diagState.lastErrorCode)}] ${escapeHtmlSafe(diagState.lastErrorMessage)}</div>` +
+          `</div>`
+        : '';
+
+      container.innerHTML =
+        '<div class="space-y-1.5 p-3 rounded-xl border border-white/10 bg-black/20">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-secondary">BUILD_ID</span>' +
+            `<span class="mono-num text-primary">${escapeHtmlSafe(diagState.buildId)}</span>` +
+          '</div>' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-secondary">location.origin</span>' +
+            `<span class="mono-num text-primary truncate max-w-[240px]">${escapeHtmlSafe(window.location.origin)}</span>` +
+          '</div>' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-secondary">Firebase SDK</span>' +
+            `<span class="mono-num ${diagState.sdkLoaded ? 'accent-text' : 'text-secondary'}">${diagState.sdkLoaded ? 'Đã nạp (11.10.0)' : 'Chưa nạp'}</span>` +
+          '</div>' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-secondary">initializeApp</span>' +
+            `<span class="mono-num ${diagState.initStatus === 'OK' ? 'accent-text' : 'text-primary'} break-all text-right">${escapeHtmlSafe(initLine)}</span>` +
+          '</div>' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-secondary">onAuthStateChanged</span>' +
+            `<span class="mono-num text-primary text-right break-all">${escapeHtmlSafe(diagState.authStateStatus)}</span>` +
+          '</div>' +
+        '</div>' +
+        '<div class="p-3 rounded-xl border border-white/10 bg-black/20">' +
+          '<div class="font-semibold text-primary mb-1.5">firebaseConfig (chỉ kiểm tra có giá trị)</div>' +
+          fieldRows +
+        '</div>' +
+        lastErrHtml;
+    }
+
     function initFirebaseSyncUi() {
+      const buildEl = document.getElementById('footer-build-id');
+      if (buildEl) buildEl.textContent = `build: ${BUILD_ID}`;
       renderCorruptBanner();
       renderAuthHeader(null);
+
+      if (diagState.initStatus === 'Lỗi') {
+        showPopupNotice(`Lỗi khởi tạo Firebase: [${diagState.initErrorCode}] ${diagState.initErrorMessage}`);
+      }
+
+      document.getElementById('btn-open-diagnostics').addEventListener('click', () => {
+        renderDiagnosticsModal();
+        document.getElementById('diagnostics-modal').classList.remove('hidden');
+        refreshLucide();
+      });
+
+      document.getElementById('btn-close-diagnostics').addEventListener('click', () => {
+        document.getElementById('diagnostics-modal').classList.add('hidden');
+      });
+
+      document.getElementById('diagnostics-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'diagnostics-modal') {
+          document.getElementById('diagnostics-modal').classList.add('hidden');
+        }
+      });
 
       // Hook điều hướng lịch tháng để tải dữ liệu tháng đang xem từ Firestore
       ['btn-prev-month', 'btn-next-month', 'btn-today-month'].forEach((btnId) => {
@@ -2571,22 +2747,33 @@
 
       // Nút đăng nhập Google (gọi signInWithPopup trực tiếp trong handler click)
       document.getElementById('btn-google-signin').addEventListener('click', () => {
-        if (!auth || !provider) {
+        if (!diagState.configValid) {
+          const msg = 'Chưa dán cấu hình Firebase vào const firebaseConfig trong index.html.';
+          showPopupNotice(msg);
           const bridge = getBridge();
-          if (bridge) bridge.showToast('Chưa dán cấu hình Firebase trong index.html.');
+          if (bridge) bridge.showToast(msg);
           return;
         }
-        signInWithPopup(auth, provider).catch((err) => {
-          const code = err && err.code ? err.code : '';
-          if (code === 'auth/popup-blocked') {
-            showPopupNotice('Trình duyệt đã chặn cửa sổ đăng nhập Google. Vui lòng cho phép popup cho trang này rồi nhấn Đăng nhập lại.');
-          } else if (code === 'auth/unauthorized-domain') {
-            showPopupNotice(`Tên miền "${window.location.hostname || window.location.origin}" chưa được thêm vào Authorized domains trong Firebase Console.`);
-          } else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
-            const bridge = getBridge();
-            if (bridge) bridge.showToast('Đăng nhập Google thất bại. Vui lòng thử lại.');
-          }
-        });
+        if (diagState.initStatus === 'Lỗi' || !auth || !provider) {
+          const msg = `Lỗi khởi tạo Firebase: [${diagState.initErrorCode || 'init-error'}] ${diagState.initErrorMessage || 'Không thể khởi tạo Auth'}`;
+          showPopupNotice(msg);
+          return;
+        }
+        try {
+          signInWithPopup(auth, provider).catch((err) => {
+            const code = err && err.code ? String(err.code) : '';
+            if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+              return;
+            }
+            diagState.lastErrorCode = code || 'auth-error';
+            diagState.lastErrorMessage = (err && err.message) ? String(err.message) : String(err || '');
+            showPopupNotice(formatFirebaseError(err));
+          });
+        } catch (err) {
+          diagState.lastErrorCode = (err && err.code) ? String(err.code) : 'auth-sync-error';
+          diagState.lastErrorMessage = (err && err.message) ? String(err.message) : String(err || '');
+          showPopupNotice(formatFirebaseError(err));
+        }
       });
 
       // Nút đăng xuất (không trộn dữ liệu giữa hai tài khoản)
@@ -2701,6 +2888,12 @@
         onAuthStateChanged(auth, (user) => {
           clearAllListeners();
           currentUser = user || null;
+          diagState.authStateStatus = user
+            ? `Đã đăng nhập (${user.email || user.uid})`
+            : 'Chưa đăng nhập';
+          if (!document.getElementById('diagnostics-modal').classList.contains('hidden')) {
+            renderDiagnosticsModal();
+          }
           if (!user) {
             if (StoreAPI.getActiveUid()) {
               const guestProj = StoreAPI.switchActiveUid('');
@@ -2726,6 +2919,13 @@
           renderAuthHeader(user);
           renderCorruptBanner();
           attachUserRealtimeSync(user);
+        }, (err) => {
+          const code = (err && err.code) ? String(err.code) : 'auth-state-error';
+          const msg = (err && err.message) ? String(err.message) : String(err || '');
+          diagState.authStateStatus = `Lỗi (${code}: ${msg})`;
+          diagState.lastErrorCode = code;
+          diagState.lastErrorMessage = msg;
+          showPopupNotice(formatFirebaseError(err));
         });
       }
     }

@@ -25,6 +25,625 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="./style.css">
+  <style id="gmail-auth-styles">
+    html.auth-locked body {
+      overflow: hidden;
+    }
+
+    html.auth-locked .app-shell {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .account-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px 5px 6px;
+      border-radius: 9999px;
+      background-color: var(--bg-card);
+      -webkit-backdrop-filter: blur(var(--card-blur));
+      backdrop-filter: blur(var(--card-blur));
+      border: 1px solid var(--border-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      max-width: 100%;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .account-pill-btn:hover {
+      border-color: rgba(52, 211, 153, 0.55);
+      background-color: rgba(30, 41, 59, 0.68);
+    }
+
+    .account-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent);
+      background-color: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      overflow: hidden;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .account-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .account-avatar-lg {
+      width: 38px;
+      height: 38px;
+      font-size: 0.9rem;
+    }
+
+    .auth-gate-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background:
+        radial-gradient(circle at top right, rgba(52, 211, 153, 0.12), transparent 45%),
+        rgba(11, 17, 32, 0.94);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .auth-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background-color: rgba(2, 6, 23, 0.78);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .auth-gate-backdrop.hidden,
+    .auth-modal-backdrop.hidden {
+      display: none !important;
+    }
+
+    .auth-panel {
+      width: 100%;
+      max-width: 470px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: 22px;
+      margin: auto;
+    }
+
+    @media (min-width: 640px) {
+      .auth-panel {
+        padding: 26px;
+      }
+    }
+
+    .account-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-card);
+      background-color: rgba(255, 255, 255, 0.035);
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .account-card:hover {
+      border-color: rgba(52, 211, 153, 0.45);
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .account-card-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .auth-badge-google,
+    .auth-badge-local {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .auth-badge-google {
+      color: #60A5FA;
+      background-color: rgba(96, 165, 250, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+    }
+
+    .auth-badge-local {
+      color: var(--accent);
+      background-color: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: var(--border-card);
+    }
+
+    .auth-alert-info {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      background-color: rgba(52, 211, 153, 0.08);
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+
+    .auth-alert-error {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background-color: rgba(248, 113, 113, 0.12);
+      color: #FCA5A5;
+      font-size: 0.75rem;
+      line-height: 1.45;
+    }
+
+    .btn-danger-soft {
+      background-color: rgba(248, 113, 113, 0.12);
+      color: #FCA5A5;
+      border: 1px solid rgba(248, 113, 113, 0.32);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-danger-soft:hover:not(:disabled) {
+      background-color: rgba(248, 113, 113, 0.2);
+      border-color: rgba(248, 113, 113, 0.55);
+    }
+  </style>
+  <script id="gmail-storage-bootstrap">
+    (function () {
+      'use strict';
+
+      // Tuỳ chọn: Dán sẵn Google OAuth Client ID tại đây (hoặc nhập trực tiếp trên giao diện web)
+      var DEFAULT_GOOGLE_CLIENT_ID = '';
+
+      var AUTH_CURRENT_KEY = 'selfstudy_auth_current_v1';
+      var AUTH_ACCOUNTS_KEY = 'selfstudy_auth_accounts_v1';
+      var AUTH_GCLIENT_KEY = 'selfstudy_auth_google_client_id_v1';
+      var LEGACY_DATA_KEY = 'selfstudy_v1';
+      var LEGACY_BACKUP_KEY = 'selfstudy_v1_legacy_backup';
+      var COLLAPSE_PREFIX = 'ui.collapse.';
+
+      var origGetItem = Storage.prototype.getItem;
+      var origSetItem = Storage.prototype.setItem;
+      var origRemoveItem = Storage.prototype.removeItem;
+      var origKey = Storage.prototype.key;
+
+      var ls = window.localStorage;
+      function rawGetItem(k) {
+        return origGetItem.call(ls, k);
+      }
+      function rawSetItem(k, v) {
+        return origSetItem.call(ls, k, v);
+      }
+      function rawRemoveItem(k) {
+        return origRemoveItem.call(ls, k);
+      }
+      function rawKey(i) {
+        return origKey.call(ls, i);
+      }
+      function rawLength() {
+        return ls.length;
+      }
+
+      function normalizeEmail(email) {
+        return String(email || '').trim().toLowerCase();
+      }
+
+      function isValidGmail(email) {
+        var norm = normalizeEmail(email);
+        if (!norm || norm.indexOf('..') !== -1) return false;
+        return /^[a-z0-9](?:[a-z0-9._+-]{0,62}[a-z0-9])?@(?:gmail|googlemail)\.com$/i.test(norm);
+      }
+
+      function userNs(email) {
+        return encodeURIComponent(normalizeEmail(email));
+      }
+
+      function dataKeyFor(email) {
+        return 'selfstudy_v1::gmail::' + userNs(email);
+      }
+
+      function collapsePrefixFor(email) {
+        return 'ui.collapse::gmail::' + userNs(email) + '::';
+      }
+
+      function getActiveEmail() {
+        try {
+          var email = normalizeEmail(rawGetItem(AUTH_CURRENT_KEY));
+          return isValidGmail(email) ? email : '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function mapKey(key, activeEmail) {
+        if (key === LEGACY_DATA_KEY) {
+          return activeEmail ? dataKeyFor(activeEmail) : null;
+        }
+        if (typeof key === 'string' && key.indexOf(COLLAPSE_PREFIX) === 0) {
+          return activeEmail ? collapsePrefixFor(activeEmail) + key.slice(COLLAPSE_PREFIX.length) : null;
+        }
+        return key;
+      }
+
+      function isWindowLocalStorage(ctx) {
+        try {
+          return ctx === ls;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      Storage.prototype.getItem = function (key) {
+        if (!isWindowLocalStorage(this)) {
+          return origGetItem.call(this, key);
+        }
+        var activeEmail = getActiveEmail();
+        var mapped = mapKey(String(key), activeEmail);
+        if (mapped === null) return null;
+        return origGetItem.call(this, mapped);
+      };
+
+      Storage.prototype.setItem = function (key, value) {
+        if (!isWindowLocalStorage(this)) {
+          return origSetItem.call(this, key, value);
+        }
+        var activeEmail = getActiveEmail();
+        var mapped = mapKey(String(key), activeEmail);
+        if (mapped === null) return;
+        return origSetItem.call(this, mapped, value);
+      };
+
+      Storage.prototype.removeItem = function (key) {
+        if (!isWindowLocalStorage(this)) {
+          return origRemoveItem.call(this, key);
+        }
+        var activeEmail = getActiveEmail();
+        var mapped = mapKey(String(key), activeEmail);
+        if (mapped === null) return;
+        return origRemoveItem.call(this, mapped);
+      };
+
+      var initialActiveEmail = getActiveEmail();
+      if (!initialActiveEmail) {
+        document.documentElement.classList.add('auth-locked');
+      }
+
+      // Chặn phím tắt của app.js (Space / F / Escape) khi màn hình đăng nhập hoặc quản lý tài khoản đang mở
+      window.addEventListener('keydown', function (e) {
+        var gate = document.getElementById('auth-gate-modal');
+        var accModal = document.getElementById('account-modal');
+        var gateOpen = gate && !gate.classList.contains('hidden');
+        var accOpen = accModal && !accModal.classList.contains('hidden');
+        if (!gateOpen && !accOpen) return;
+
+        if (e.key === 'Escape') {
+          if (accOpen && !gateOpen) {
+            accModal.classList.add('hidden');
+          }
+          e.stopImmediatePropagation();
+          return;
+        }
+
+        if (e.code === 'Space' || e.key === 'f' || e.key === 'F') {
+          e.stopImmediatePropagation();
+        }
+      });
+
+      function getAccounts() {
+        try {
+          var raw = rawGetItem(AUTH_ACCOUNTS_KEY);
+          if (!raw) return [];
+          var parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return [];
+          return parsed
+            .filter(function (acc) {
+              return acc && typeof acc === 'object' && isValidGmail(acc.email);
+            })
+            .map(function (acc) {
+              var email = normalizeEmail(acc.email);
+              return {
+                email: email,
+                name: typeof acc.name === 'string' && acc.name.trim() ? acc.name.trim().slice(0, 60) : email.split('@')[0],
+                picture: typeof acc.picture === 'string' ? acc.picture : '',
+                provider: acc.provider === 'google' ? 'google' : 'local',
+                lastLoginAt: Number.isFinite(acc.lastLoginAt) ? acc.lastLoginAt : 0
+              };
+            })
+            .sort(function (a, b) {
+              return (b.lastLoginAt || 0) - (a.lastLoginAt || 0);
+            });
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveAccounts(list) {
+        try {
+          rawSetItem(AUTH_ACCOUNTS_KEY, JSON.stringify(list));
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function getGoogleClientId() {
+        try {
+          var stored = String(rawGetItem(AUTH_GCLIENT_KEY) || '').trim();
+          return stored || DEFAULT_GOOGLE_CLIENT_ID;
+        } catch (_) {
+          return DEFAULT_GOOGLE_CLIENT_ID;
+        }
+      }
+
+      function setGoogleClientId(id) {
+        try {
+          var clean = String(id || '').trim();
+          if (clean) {
+            rawSetItem(AUTH_GCLIENT_KEY, clean);
+          } else {
+            rawRemoveItem(AUTH_GCLIENT_KEY);
+          }
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function getLegacyDataInfo() {
+        try {
+          var rawText = rawGetItem(LEGACY_DATA_KEY);
+          if (!rawText) return { exists: false, sessions: 0, tasks: 0, docGroups: 0, plansCount: 0, rawText: '' };
+          var parsed = JSON.parse(rawText);
+          if (!parsed || typeof parsed !== 'object') {
+            return { exists: false, sessions: 0, tasks: 0, docGroups: 0, plansCount: 0, rawText: '' };
+          }
+          var sessions = Array.isArray(parsed.sessions) ? parsed.sessions.length : 0;
+          var tasks = Array.isArray(parsed.tasks) ? parsed.tasks.length : 0;
+          var docGroups = Array.isArray(parsed.docGroups) ? parsed.docGroups.length : 0;
+          var plansCount = parsed.plans && typeof parsed.plans === 'object' ? Object.keys(parsed.plans).length : 0;
+          var exists = sessions > 0 || tasks > 0 || docGroups > 0 || plansCount > 0;
+          return { exists: exists, sessions: sessions, tasks: tasks, docGroups: docGroups, plansCount: plansCount, rawText: rawText };
+        } catch (_) {
+          return { exists: false, sessions: 0, tasks: 0, docGroups: 0, plansCount: 0, rawText: '' };
+        }
+      }
+
+      function migrateLegacyToEmail(email, forceOverwrite) {
+        var norm = normalizeEmail(email);
+        if (!isValidGmail(norm)) return false;
+        var info = getLegacyDataInfo();
+        if (!info.exists || !info.rawText) return false;
+        var targetKey = dataKeyFor(norm);
+        var existingTarget = rawGetItem(targetKey);
+        if (existingTarget && !forceOverwrite) {
+          return false;
+        }
+        try {
+          rawSetItem(targetKey, info.rawText);
+          if (!rawGetItem(LEGACY_BACKUP_KEY)) {
+            rawSetItem(LEGACY_BACKUP_KEY, info.rawText);
+          }
+          rawRemoveItem(LEGACY_DATA_KEY);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function getAccountStats(email) {
+        var norm = normalizeEmail(email);
+        var empty = { sessions: 0, tasks: 0, docGroups: 0, sizeKb: 0 };
+        if (!isValidGmail(norm)) return empty;
+        try {
+          var rawText = rawGetItem(dataKeyFor(norm));
+          if (!rawText) return empty;
+          var parsed = JSON.parse(rawText);
+          if (!parsed || typeof parsed !== 'object') return empty;
+          return {
+            sessions: Array.isArray(parsed.sessions) ? parsed.sessions.length : 0,
+            tasks: Array.isArray(parsed.tasks) ? parsed.tasks.length : 0,
+            docGroups: Array.isArray(parsed.docGroups) ? parsed.docGroups.length : 0,
+            sizeKb: Math.max(1, Math.round(rawText.length / 1024))
+          };
+        } catch (_) {
+          return empty;
+        }
+      }
+
+      function loginWithProfile(profile) {
+        var norm = normalizeEmail(profile && profile.email);
+        if (!isValidGmail(norm)) {
+          return { ok: false, error: 'Vui lòng nhập địa chỉ Gmail hợp lệ (VD: tenban@gmail.com).' };
+        }
+        var nowTs = Date.now();
+        var accounts = getAccounts();
+        var existingIdx = -1;
+        for (var i = 0; i < accounts.length; i++) {
+          if (accounts[i].email === norm) {
+            existingIdx = i;
+            break;
+          }
+        }
+        var prev = existingIdx >= 0 ? accounts[existingIdx] : null;
+        var cleanName = profile && typeof profile.name === 'string' && profile.name.trim()
+          ? profile.name.trim().slice(0, 60)
+          : (prev && prev.name ? prev.name : norm.split('@')[0]);
+        var cleanPic = profile && typeof profile.picture === 'string' && profile.picture.indexOf('https://') === 0
+          ? profile.picture
+          : (prev ? prev.picture : '');
+        var nextProvider = profile && profile.provider === 'google'
+          ? 'google'
+          : (prev && prev.provider === 'google' ? 'google' : 'local');
+
+        var updatedAcc = {
+          email: norm,
+          name: cleanName,
+          picture: cleanPic,
+          provider: nextProvider,
+          lastLoginAt: nowTs
+        };
+
+        if (existingIdx >= 0) {
+          accounts[existingIdx] = updatedAcc;
+        } else {
+          accounts.push(updatedAcc);
+        }
+        accounts.sort(function (a, b) {
+          return (b.lastLoginAt || 0) - (a.lastLoginAt || 0);
+        });
+        saveAccounts(accounts);
+
+        if (profile && profile.migrateLegacy) {
+          migrateLegacyToEmail(norm, false);
+        }
+
+        rawSetItem(AUTH_CURRENT_KEY, norm);
+        window.location.reload();
+        return { ok: true };
+      }
+
+      function logout() {
+        try {
+          if (window.google && window.google.accounts && window.google.accounts.id && typeof window.google.accounts.id.disableAutoSelect === 'function') {
+            window.google.accounts.id.disableAutoSelect();
+          }
+        } catch (_) {
+          // Ignore GIS cleanup error
+        }
+        rawRemoveItem(AUTH_CURRENT_KEY);
+        window.location.reload();
+      }
+
+      function deleteKeysForAccount(email) {
+        var norm = normalizeEmail(email);
+        if (!isValidGmail(norm)) return;
+        var targetDataKey = dataKeyFor(norm);
+        var cPrefix = collapsePrefixFor(norm);
+        var keysToDelete = [];
+        for (var i = 0; i < rawLength(); i++) {
+          var k = rawKey(i);
+          if (k === targetDataKey || (typeof k === 'string' && k.indexOf(cPrefix) === 0)) {
+            keysToDelete.push(k);
+          }
+        }
+        for (var j = 0; j < keysToDelete.length; j++) {
+          rawRemoveItem(keysToDelete[j]);
+        }
+      }
+
+      function clearAccountData(email) {
+        var norm = normalizeEmail(email);
+        if (!isValidGmail(norm)) return;
+        deleteKeysForAccount(norm);
+        if (norm === getActiveEmail()) {
+          window.location.reload();
+        }
+      }
+
+      function removeAccount(email, deleteData) {
+        var norm = normalizeEmail(email);
+        if (!isValidGmail(norm)) return;
+        var remaining = getAccounts().filter(function (acc) {
+          return acc.email !== norm;
+        });
+        saveAccounts(remaining);
+        if (deleteData) {
+          deleteKeysForAccount(norm);
+        }
+        if (norm === getActiveEmail()) {
+          logout();
+        }
+      }
+
+      function decodeJwtPayload(token) {
+        if (typeof token !== 'string') return null;
+        var parts = token.split('.');
+        if (parts.length < 2) return null;
+        var base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4 !== 0) {
+          base64 += '=';
+        }
+        var binary = atob(base64);
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        var jsonStr = typeof TextDecoder === 'function'
+          ? new TextDecoder('utf-8').decode(bytes)
+          : decodeURIComponent(escape(binary));
+        return JSON.parse(jsonStr);
+      }
+
+      window.SelfStudyAuth = {
+        normalizeEmail: normalizeEmail,
+        isValidGmail: isValidGmail,
+        getActiveEmail: getActiveEmail,
+        getAccounts: getAccounts,
+        getGoogleClientId: getGoogleClientId,
+        setGoogleClientId: setGoogleClientId,
+        getLegacyDataInfo: getLegacyDataInfo,
+        migrateLegacyToEmail: migrateLegacyToEmail,
+        getAccountStats: getAccountStats,
+        loginWithProfile: loginWithProfile,
+        logout: logout,
+        clearAccountData: clearAccountData,
+        removeAccount: removeAccount,
+        decodeJwtPayload: decodeJwtPayload
+      };
+    })();
+  </script>
   <script src="./app.js" defer></script>
 </head>
 <body class="min-h-screen antialiased">
@@ -46,6 +665,11 @@
           <span class="text-xs text-secondary">Streak:</span>
           <span id="header-streak-count" class="mono-num text-sm font-semibold accent-text">0 ngày</span>
         </div>
+        <button type="button" id="btn-account-menu" class="account-pill-btn hidden" title="Chuyển tài khoản Gmail / Quản lý vùng lưu trữ" aria-label="Quản lý tài khoản Gmail">
+          <span id="header-account-avatar" class="account-avatar"></span>
+          <span id="header-account-email" class="text-xs font-medium text-primary truncate max-w-[120px] sm:max-w-[180px]"></span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-secondary shrink-0"></i>
+        </button>
       </div>
     </header>
 
@@ -382,5 +1006,698 @@
 
   <!-- Subtle Notification Toast -->
   <div id="app-toast" class="app-toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Gmail Login Gate (shown when no active Gmail session) -->
+  <div id="auth-gate-modal" class="auth-gate-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
+    <div class="glass-card auth-panel">
+      <div class="flex items-center gap-2.5 mb-2">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h2 id="auth-gate-title" class="text-lg sm:text-xl font-bold text-primary">Đăng nhập Gmail</h2>
+      </div>
+      <p class="text-xs sm:text-sm text-secondary leading-relaxed mb-5">
+        Mỗi địa chỉ Gmail sở hữu một vùng lưu trữ dữ liệu tách biệt (lịch sử học, streak, task, kế hoạch và tài liệu).
+      </p>
+
+      <!-- Saved Gmail accounts -->
+      <div id="auth-gate-saved-section" class="hidden mb-5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-secondary uppercase tracking-wider">Vùng Gmail đã lưu</span>
+          <span id="auth-gate-saved-count" class="mono-num text-xs text-secondary"></span>
+        </div>
+        <div id="auth-gate-accounts-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Instant local Gmail login form -->
+      <form id="form-gate-gmail-login" class="space-y-3" novalidate>
+        <div>
+          <label for="input-gate-email" class="block text-xs font-medium text-secondary mb-1.5">Địa chỉ Gmail</label>
+          <input
+            type="email"
+            id="input-gate-email"
+            autocomplete="email"
+            required
+            placeholder="tenban@gmail.com"
+            class="app-input w-full"
+          >
+        </div>
+        <div>
+          <label for="input-gate-name" class="block text-xs font-medium text-secondary mb-1.5">Tên hiển thị (tùy chọn)</label>
+          <input
+            type="text"
+            id="input-gate-name"
+            maxlength="60"
+            placeholder="VD: Minh Anh · Ôn thi"
+            class="app-input w-full"
+          >
+        </div>
+
+        <div id="gate-legacy-box" class="hidden auth-alert-info">
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input type="checkbox" id="chk-gate-migrate-legacy" checked class="accent-radio mt-0.5">
+            <span>
+              <strong class="block text-primary mb-0.5">Phát hiện dữ liệu cũ chưa gắn Gmail</strong>
+              <span id="gate-legacy-summary" class="text-secondary"></span>
+            </span>
+          </label>
+        </div>
+
+        <div id="gate-login-error" class="hidden auth-alert-error" role="alert"></div>
+
+        <button type="submit" class="btn-accent w-full py-2.5 px-4 text-sm font-semibold flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Vào vùng lưu trữ Gmail</span>
+        </button>
+      </form>
+
+      <div class="auth-divider"><span>hoặc</span></div>
+
+      <!-- Optional real Google Sign-In -->
+      <div class="space-y-2.5">
+        <div id="google-signin-gate-slot" class="flex justify-center min-h-[40px]"></div>
+        <div id="google-signin-gate-notice" class="hidden auth-alert-info"></div>
+
+        <button type="button" id="btn-toggle-gconfig-gate" class="btn-ghost w-full text-xs py-1.5 px-2 flex items-center justify-center gap-1.5">
+          <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+          <span>Cấu hình Google Sign-In thật (OAuth Client ID)</span>
+        </button>
+
+        <div id="gconfig-panel-gate" class="hidden p-3 rounded-xl border border-white/10 bg-slate-950/50 space-y-2.5">
+          <p class="text-xs text-secondary leading-relaxed">
+            Nhập Google OAuth 2.0 Web Client ID để bật nút đăng nhập Google thật (Authorized JavaScript origin:
+            <code class="mono-num text-primary" data-current-origin></code>).
+          </p>
+          <input type="text" id="input-gclient-gate" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="app-input mono-num text-xs w-full">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-save-gclient-gate" class="btn-accent text-xs px-3 py-1.5 font-semibold">Lưu Client ID</button>
+            <button type="button" id="btn-clear-gclient-gate" class="btn-secondary text-xs px-3 py-1.5">Xóa</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Switcher & Storage Manager Modal -->
+  <div id="account-modal" class="auth-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="glass-card auth-panel">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="mail" class="w-4 h-4 accent-icon shrink-0"></i>
+          <h3 id="account-modal-title" class="text-base sm:text-lg font-bold text-primary truncate">Tài khoản &amp; Vùng lưu trữ</h3>
+        </div>
+        <button type="button" id="btn-close-account-modal" class="icon-btn shrink-0" aria-label="Đóng quản lý tài khoản">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Current active Gmail summary -->
+      <div class="p-3.5 rounded-xl border border-emerald-400/35 bg-emerald-400/5 mb-4">
+        <div class="flex items-center gap-3">
+          <div id="modal-active-avatar" class="account-avatar account-avatar-lg"></div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span id="modal-active-name" class="text-sm font-semibold text-primary truncate"></span>
+              <span id="modal-active-badge" class="auth-badge-local"></span>
+            </div>
+            <div id="modal-active-email" class="text-xs text-secondary truncate"></div>
+            <div id="modal-active-stats" class="mono-num text-[11px] accent-text mt-1"></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-white/10">
+          <button type="button" id="btn-account-logout" class="btn-secondary text-xs px-3 py-1.5 flex items-center gap-1.5">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Đăng xuất</span>
+          </button>
+          <button type="button" id="btn-clear-current-data" class="btn-danger-soft text-xs px-3 py-1.5 flex items-center gap-1.5">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Xóa dữ liệu Gmail này</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Legacy migration banner (if unmigrated legacy data exists) -->
+      <div id="account-legacy-banner" class="hidden auth-alert-info mb-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <strong class="block text-primary">Có dữ liệu cũ chưa gắn Gmail</strong>
+            <span id="account-legacy-summary" class="text-secondary"></span>
+          </div>
+          <button type="button" id="btn-migrate-legacy-now" class="btn-accent text-xs px-3 py-1.5 font-semibold shrink-0">
+            Chuyển vào Gmail hiện tại
+          </button>
+        </div>
+      </div>
+
+      <!-- Other saved Gmail accounts -->
+      <div id="modal-other-accounts-section" class="hidden mb-4">
+        <div class="text-xs font-semibold text-secondary uppercase tracking-wider mb-2">Chuyển nhanh Gmail khác</div>
+        <div id="modal-other-accounts-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Quick switch / add new Gmail -->
+      <form id="form-modal-switch-gmail" class="space-y-2 mb-4" novalidate>
+        <label for="input-modal-switch-email" class="block text-xs font-medium text-secondary">Đăng nhập / tạo vùng Gmail mới</label>
+        <div class="flex gap-2">
+          <input
+            type="email"
+            id="input-modal-switch-email"
+            autocomplete="email"
+            required
+            placeholder="gmail-khac@gmail.com"
+            class="app-input flex-1 min-w-0"
+          >
+          <button type="submit" class="btn-accent px-3.5 py-2 text-xs font-semibold shrink-0">Chuyển</button>
+        </div>
+        <div id="modal-switch-error" class="hidden auth-alert-error" role="alert"></div>
+      </form>
+
+      <div class="auth-divider"><span>Google Sign-In</span></div>
+
+      <div class="space-y-2.5">
+        <div id="google-signin-modal-slot" class="flex justify-center min-h-[40px]"></div>
+        <div id="google-signin-modal-notice" class="hidden auth-alert-info"></div>
+
+        <button type="button" id="btn-toggle-gconfig-modal" class="btn-ghost w-full text-xs py-1.5 px-2 flex items-center justify-center gap-1.5">
+          <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+          <span>Cấu hình Google Sign-In thật (OAuth Client ID)</span>
+        </button>
+
+        <div id="gconfig-panel-modal" class="hidden p-3 rounded-xl border border-white/10 bg-slate-950/50 space-y-2.5">
+          <p class="text-xs text-secondary leading-relaxed">
+            Nhập Google OAuth 2.0 Web Client ID (Authorized JavaScript origin:
+            <code class="mono-num text-primary" data-current-origin></code>).
+          </p>
+          <input type="text" id="input-gclient-modal" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="app-input mono-num text-xs w-full">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-save-gclient-modal" class="btn-accent text-xs px-3 py-1.5 font-semibold">Lưu Client ID</button>
+            <button type="button" id="btn-clear-gclient-modal" class="btn-secondary text-xs px-3 py-1.5">Xóa</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script id="gmail-auth-ui" defer>
+    document.addEventListener('DOMContentLoaded', function () {
+      'use strict';
+
+      var Auth = window.SelfStudyAuth;
+      if (!Auth) return;
+
+      var gisScriptLoaded = false;
+      var gisScriptLoading = false;
+      var gisInitializedClientId = '';
+
+      function escapeAuthHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeAvatarUrl(url) {
+        if (typeof url !== 'string') return '';
+        var trimmed = url.trim();
+        return trimmed.indexOf('https://') === 0 ? trimmed : '';
+      }
+
+      function renderAvatarMarkup(acc) {
+        var pic = safeAvatarUrl(acc && acc.picture);
+        if (pic) {
+          return '<img src="' + escapeAuthHtml(pic) + '" alt="" referrerpolicy="no-referrer">';
+        }
+        var label = (acc && (acc.name || acc.email)) ? String(acc.name || acc.email).trim() : 'G';
+        return escapeAuthHtml(label.charAt(0).toUpperCase() || 'G');
+      }
+
+      function refreshLucide() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function formatStatsLine(stats) {
+        return stats.sessions + ' phiên · ' + stats.tasks + ' task · ' + stats.docGroups + ' nhóm';
+      }
+
+      function setInlineError(el, msg) {
+        if (!el) return;
+        if (msg) {
+          el.textContent = msg;
+          el.classList.remove('hidden');
+        } else {
+          el.textContent = '';
+          el.classList.add('hidden');
+        }
+      }
+
+      function renderSavedAccountCards(container, accounts, options) {
+        if (!container) return;
+        container.innerHTML = '';
+        for (var i = 0; i < accounts.length; i++) {
+          var acc = accounts[i];
+          var stats = Auth.getAccountStats(acc.email);
+          var badgeClass = acc.provider === 'google' ? 'auth-badge-google' : 'auth-badge-local';
+          var badgeText = acc.provider === 'google' ? 'Google' : 'Local';
+
+          var card = document.createElement('div');
+          card.className = 'account-card';
+          card.innerHTML =
+            '<button type="button" class="account-card-main" data-auth-switch="' + escapeAuthHtml(acc.email) + '">' +
+              '<span class="account-avatar account-avatar-lg">' + renderAvatarMarkup(acc) + '</span>' +
+              '<span class="min-w-0 flex-1">' +
+                '<span class="flex items-center gap-1.5">' +
+                  '<span class="text-sm font-semibold text-primary truncate">' + escapeAuthHtml(acc.name) + '</span>' +
+                  '<span class="' + badgeClass + '">' + badgeText + '</span>' +
+                '</span>' +
+                '<span class="block text-xs text-secondary truncate">' + escapeAuthHtml(acc.email) + '</span>' +
+                '<span class="block mono-num text-[11px] accent-text mt-0.5">' + escapeAuthHtml(formatStatsLine(stats)) + '</span>' +
+              '</span>' +
+            '</button>' +
+            '<button type="button" class="icon-btn shrink-0" data-auth-remove="' + escapeAuthHtml(acc.email) + '" title="Gỡ tài khoản khỏi danh sách">' +
+              '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>' +
+            '</button>';
+
+          container.appendChild(card);
+        }
+        if (options && typeof options.afterRender === 'function') {
+          options.afterRender();
+        }
+      }
+
+      function isHttpOrigin() {
+        return window.location.protocol === 'http:' || window.location.protocol === 'https:';
+      }
+
+      function updateOriginHints() {
+        var originText = isHttpOrigin() ? window.location.origin : 'file:// (cần chạy qua http://localhost hoặc https://)';
+        var nodes = document.querySelectorAll('[data-current-origin]');
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].textContent = originText;
+        }
+      }
+
+      function setNotice(el, htmlText) {
+        if (!el) return;
+        if (htmlText) {
+          el.innerHTML = htmlText;
+          el.classList.remove('hidden');
+        } else {
+          el.innerHTML = '';
+          el.classList.add('hidden');
+        }
+      }
+
+      function renderGoogleButtons() {
+        var clientId = Auth.getGoogleClientId();
+        var gateSlot = document.getElementById('google-signin-gate-slot');
+        var modalSlot = document.getElementById('google-signin-modal-slot');
+        var gateNotice = document.getElementById('google-signin-gate-notice');
+        var modalNotice = document.getElementById('google-signin-modal-notice');
+
+        var gateInput = document.getElementById('input-gclient-gate');
+        var modalInput = document.getElementById('input-gclient-modal');
+        if (gateInput) gateInput.value = clientId;
+        if (modalInput) modalInput.value = clientId;
+
+        if (!isHttpOrigin()) {
+          if (gateSlot) gateSlot.innerHTML = '';
+          if (modalSlot) modalSlot.innerHTML = '';
+          var fileMsg = 'Đang mở bằng <code>file://</code>: Google Sign-In thật chỉ hoạt động trên <code>http://localhost</code> hoặc <code>https://</code>. Bạn vẫn có thể đăng nhập Gmail cục bộ ở trên ngay lập tức.';
+          setNotice(gateNotice, fileMsg);
+          setNotice(modalNotice, fileMsg);
+          return;
+        }
+
+        if (!clientId) {
+          if (gateSlot) gateSlot.innerHTML = '';
+          if (modalSlot) modalSlot.innerHTML = '';
+          var noCidMsg = 'Chưa cấu hình Google OAuth Client ID. Bạn có thể dùng đăng nhập Gmail trực tiếp ở trên hoặc bấm nút cấu hình bên dưới để bật Google Sign-In thật.';
+          setNotice(gateNotice, noCidMsg);
+          setNotice(modalNotice, noCidMsg);
+          return;
+        }
+
+        setNotice(gateNotice, '');
+        setNotice(modalNotice, '');
+
+        function mountGisButtons() {
+          if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
+          if (gisInitializedClientId !== clientId) {
+            window.google.accounts.id.initialize({
+              client_id: clientId,
+              callback: handleGoogleCredentialResponse
+            });
+            gisInitializedClientId = clientId;
+          }
+          if (gateSlot) {
+            gateSlot.innerHTML = '';
+            window.google.accounts.id.renderButton(gateSlot, {
+              type: 'standard',
+              theme: 'filled_black',
+              size: 'large',
+              text: 'continue_with',
+              shape: 'pill',
+              width: 280
+            });
+          }
+          if (modalSlot) {
+            modalSlot.innerHTML = '';
+            window.google.accounts.id.renderButton(modalSlot, {
+              type: 'standard',
+              theme: 'filled_black',
+              size: 'large',
+              text: 'continue_with',
+              shape: 'pill',
+              width: 280
+            });
+          }
+        }
+
+        if (gisScriptLoaded) {
+          mountGisButtons();
+          return;
+        }
+
+        if (gisScriptLoading) return;
+        gisScriptLoading = true;
+        var script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.onload = function () {
+          gisScriptLoaded = true;
+          gisScriptLoading = false;
+          mountGisButtons();
+        };
+        script.onerror = function () {
+          gisScriptLoading = false;
+          var errMsg = 'Không thể tải Google Identity Services (kiểm tra kết nối mạng hoặc trình chặn quảng cáo). Vui lòng dùng đăng nhập Gmail cục bộ ở trên.';
+          setNotice(gateNotice, errMsg);
+          setNotice(modalNotice, errMsg);
+        };
+        document.head.appendChild(script);
+      }
+
+      function handleGoogleCredentialResponse(response) {
+        try {
+          if (!response || !response.credential) {
+            throw new Error('Không nhận được token từ Google.');
+          }
+          var payload = Auth.decodeJwtPayload(response.credential);
+          if (!payload || !payload.email || !Auth.isValidGmail(payload.email)) {
+            var errMsg = payload && payload.email
+              ? 'Tài khoản "' + payload.email + '" không phải địa chỉ Gmail (@gmail.com).'
+              : 'Không đọc được email Gmail từ tài khoản Google.';
+            setInlineError(document.getElementById('gate-login-error'), errMsg);
+            setInlineError(document.getElementById('modal-switch-error'), errMsg);
+            return;
+          }
+          var chk = document.getElementById('chk-gate-migrate-legacy');
+          var shouldMigrate = Boolean(chk && chk.checked && !Auth.getActiveEmail());
+          Auth.loginWithProfile({
+            email: payload.email,
+            name: payload.name || payload.email.split('@')[0],
+            picture: payload.picture || '',
+            provider: 'google',
+            migrateLegacy: shouldMigrate
+          });
+        } catch (_) {
+          var fallbackErr = 'Đăng nhập Google thất bại. Vui lòng thử lại hoặc đăng nhập Gmail cục bộ.';
+          setInlineError(document.getElementById('gate-login-error'), fallbackErr);
+          setInlineError(document.getElementById('modal-switch-error'), fallbackErr);
+        }
+      }
+
+      function renderGateView() {
+        var gate = document.getElementById('auth-gate-modal');
+        if (!gate) return;
+        gate.classList.remove('hidden');
+
+        var accounts = Auth.getAccounts();
+        var savedSection = document.getElementById('auth-gate-saved-section');
+        var savedList = document.getElementById('auth-gate-accounts-list');
+        var savedCount = document.getElementById('auth-gate-saved-count');
+
+        if (accounts.length > 0) {
+          savedSection.classList.remove('hidden');
+          savedCount.textContent = accounts.length + ' tài khoản';
+          renderSavedAccountCards(savedList, accounts);
+        } else {
+          savedSection.classList.add('hidden');
+          savedList.innerHTML = '';
+        }
+
+        var legacyInfo = Auth.getLegacyDataInfo();
+        var legacyBox = document.getElementById('gate-legacy-box');
+        var legacySummary = document.getElementById('gate-legacy-summary');
+        if (legacyInfo.exists) {
+          legacyBox.classList.remove('hidden');
+          legacySummary.textContent =
+            'Chuyển ' + legacyInfo.sessions + ' phiên học, ' + legacyInfo.tasks + ' task và ' +
+            legacyInfo.docGroups + ' nhóm tài liệu cũ vào Gmail đầu tiên bạn đăng nhập.';
+        } else {
+          legacyBox.classList.add('hidden');
+        }
+
+        refreshLucide();
+        if (accounts.length === 0) {
+          var emailInput = document.getElementById('input-gate-email');
+          if (emailInput) emailInput.focus();
+        }
+      }
+
+      function renderLoggedInHeader(activeEmail) {
+        var btnMenu = document.getElementById('btn-account-menu');
+        var avatarEl = document.getElementById('header-account-avatar');
+        var emailEl = document.getElementById('header-account-email');
+        if (!btnMenu || !avatarEl || !emailEl) return;
+
+        var accounts = Auth.getAccounts();
+        var activeAcc = null;
+        for (var i = 0; i < accounts.length; i++) {
+          if (accounts[i].email === activeEmail) {
+            activeAcc = accounts[i];
+            break;
+          }
+        }
+        if (!activeAcc) {
+          activeAcc = { email: activeEmail, name: activeEmail.split('@')[0], picture: '', provider: 'local' };
+        }
+
+        avatarEl.innerHTML = renderAvatarMarkup(activeAcc);
+        emailEl.textContent = activeAcc.email;
+        btnMenu.classList.remove('hidden');
+      }
+
+      function renderAccountModal() {
+        var activeEmail = Auth.getActiveEmail();
+        if (!activeEmail) return;
+        var accounts = Auth.getAccounts();
+        var activeAcc = null;
+        var others = [];
+        for (var i = 0; i < accounts.length; i++) {
+          if (accounts[i].email === activeEmail) {
+            activeAcc = accounts[i];
+          } else {
+            others.push(accounts[i]);
+          }
+        }
+        if (!activeAcc) {
+          activeAcc = { email: activeEmail, name: activeEmail.split('@')[0], picture: '', provider: 'local' };
+        }
+
+        var avatarEl = document.getElementById('modal-active-avatar');
+        var nameEl = document.getElementById('modal-active-name');
+        var emailEl = document.getElementById('modal-active-email');
+        var badgeEl = document.getElementById('modal-active-badge');
+        var statsEl = document.getElementById('modal-active-stats');
+
+        avatarEl.innerHTML = renderAvatarMarkup(activeAcc);
+        nameEl.textContent = activeAcc.name;
+        emailEl.textContent = activeAcc.email;
+        badgeEl.className = activeAcc.provider === 'google' ? 'auth-badge-google' : 'auth-badge-local';
+        badgeEl.textContent = activeAcc.provider === 'google' ? 'Google' : 'Local';
+
+        var stats = Auth.getAccountStats(activeAcc.email);
+        statsEl.textContent = formatStatsLine(stats) + ' · ~' + stats.sizeKb + ' KB';
+
+        var legacyInfo = Auth.getLegacyDataInfo();
+        var legacyBanner = document.getElementById('account-legacy-banner');
+        var legacySummary = document.getElementById('account-legacy-summary');
+        if (legacyInfo.exists) {
+          legacyBanner.classList.remove('hidden');
+          legacySummary.textContent = legacyInfo.sessions + ' phiên học, ' + legacyInfo.tasks + ' task, ' + legacyInfo.docGroups + ' nhóm tài liệu.';
+        } else {
+          legacyBanner.classList.add('hidden');
+        }
+
+        var othersSection = document.getElementById('modal-other-accounts-section');
+        var othersList = document.getElementById('modal-other-accounts-list');
+        if (others.length > 0) {
+          othersSection.classList.remove('hidden');
+          renderSavedAccountCards(othersList, others);
+        } else {
+          othersSection.classList.add('hidden');
+          othersList.innerHTML = '';
+        }
+
+        refreshLucide();
+      }
+
+      function handleAccountListClick(e) {
+        var switchBtn = e.target.closest('[data-auth-switch]');
+        if (switchBtn) {
+          var targetEmail = switchBtn.getAttribute('data-auth-switch');
+          var chk = document.getElementById('chk-gate-migrate-legacy');
+          var shouldMigrate = Boolean(chk && chk.checked && !Auth.getActiveEmail());
+          Auth.loginWithProfile({
+            email: targetEmail,
+            migrateLegacy: shouldMigrate
+          });
+          return;
+        }
+
+        var removeBtn = e.target.closest('[data-auth-remove]');
+        if (removeBtn) {
+          var emailToRemove = removeBtn.getAttribute('data-auth-remove');
+          if (!emailToRemove) return;
+          if (!window.confirm('Gỡ "' + emailToRemove + '" khỏi danh sách và xóa toàn bộ dữ liệu học của Gmail này?')) {
+            return;
+          }
+          Auth.removeAccount(emailToRemove, true);
+          if (Auth.getActiveEmail()) {
+            renderAccountModal();
+          } else {
+            renderGateView();
+          }
+        }
+      }
+
+      // Wire events
+      document.getElementById('auth-gate-accounts-list').addEventListener('click', handleAccountListClick);
+      document.getElementById('modal-other-accounts-list').addEventListener('click', handleAccountListClick);
+
+      document.getElementById('form-gate-gmail-login').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var emailVal = document.getElementById('input-gate-email').value;
+        var nameVal = document.getElementById('input-gate-name').value;
+        var chk = document.getElementById('chk-gate-migrate-legacy');
+        var errBox = document.getElementById('gate-login-error');
+
+        var res = Auth.loginWithProfile({
+          email: emailVal,
+          name: nameVal,
+          provider: 'local',
+          migrateLegacy: Boolean(chk && chk.checked)
+        });
+        if (!res.ok) {
+          setInlineError(errBox, res.error);
+        }
+      });
+
+      document.getElementById('form-modal-switch-gmail').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var emailVal = document.getElementById('input-modal-switch-email').value;
+        var errBox = document.getElementById('modal-switch-error');
+        var res = Auth.loginWithProfile({
+          email: emailVal,
+          provider: 'local',
+          migrateLegacy: false
+        });
+        if (!res.ok) {
+          setInlineError(errBox, res.error);
+        }
+      });
+
+      document.getElementById('btn-account-menu').addEventListener('click', function () {
+        renderAccountModal();
+        document.getElementById('account-modal').classList.remove('hidden');
+        setInlineError(document.getElementById('modal-switch-error'), '');
+      });
+
+      document.getElementById('btn-close-account-modal').addEventListener('click', function () {
+        document.getElementById('account-modal').classList.add('hidden');
+      });
+
+      document.getElementById('account-modal').addEventListener('click', function (e) {
+        if (e.target.id === 'account-modal') {
+          document.getElementById('account-modal').classList.add('hidden');
+        }
+      });
+
+      document.getElementById('btn-account-logout').addEventListener('click', function () {
+        Auth.logout();
+      });
+
+      document.getElementById('btn-clear-current-data').addEventListener('click', function () {
+        var activeEmail = Auth.getActiveEmail();
+        if (!activeEmail) return;
+        if (!window.confirm('Xóa toàn bộ phiên học, task, kế hoạch và tài liệu của "' + activeEmail + '"? Thao tác này không thể hoàn tác.')) {
+          return;
+        }
+        Auth.clearAccountData(activeEmail);
+      });
+
+      document.getElementById('btn-migrate-legacy-now').addEventListener('click', function () {
+        var activeEmail = Auth.getActiveEmail();
+        if (!activeEmail) return;
+        var stats = Auth.getAccountStats(activeEmail);
+        var hasExisting = stats.sessions > 0 || stats.tasks > 0 || stats.docGroups > 0;
+        if (hasExisting && !window.confirm('Gmail "' + activeEmail + '" đã có dữ liệu. Bạn có muốn ghi đè bằng dữ liệu cũ không?')) {
+          return;
+        }
+        if (Auth.migrateLegacyToEmail(activeEmail, true)) {
+          window.location.reload();
+        }
+      });
+
+      function bindGoogleConfigControls(prefix) {
+        var toggleBtn = document.getElementById('btn-toggle-gconfig-' + prefix);
+        var panel = document.getElementById('gconfig-panel-' + prefix);
+        var input = document.getElementById('input-gclient-' + prefix);
+        var saveBtn = document.getElementById('btn-save-gclient-' + prefix);
+        var clearBtn = document.getElementById('btn-clear-gclient-' + prefix);
+
+        if (toggleBtn && panel) {
+          toggleBtn.addEventListener('click', function () {
+            panel.classList.toggle('hidden');
+          });
+        }
+        if (saveBtn && input) {
+          saveBtn.addEventListener('click', function () {
+            Auth.setGoogleClientId(input.value);
+            gisInitializedClientId = '';
+            renderGoogleButtons();
+          });
+        }
+        if (clearBtn && input) {
+          clearBtn.addEventListener('click', function () {
+            input.value = '';
+            Auth.setGoogleClientId('');
+            gisInitializedClientId = '';
+            renderGoogleButtons();
+          });
+        }
+      }
+
+      bindGoogleConfigControls('gate');
+      bindGoogleConfigControls('modal');
+      updateOriginHints();
+
+      var activeEmail = Auth.getActiveEmail();
+      if (activeEmail) {
+        document.documentElement.classList.remove('auth-locked');
+        renderLoggedInHeader(activeEmail);
+      } else {
+        document.documentElement.classList.add('auth-locked');
+        renderGateView();
+      }
+
+      renderGoogleButtons();
+      refreshLucide();
+    });
+  </script>
 </body>
 </html>

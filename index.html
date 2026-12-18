@@ -25,38 +25,111 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="./style.css">
-  <style id="gmail-auth-styles">
-    html.auth-locked body {
-      overflow: hidden;
-    }
-
-    html.auth-locked .app-shell {
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .account-pill-btn {
+  <style id="firebase-sync-styles">
+    .sync-status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 5px 11px 5px 6px;
+      gap: 6px;
+      padding: 6px 11px;
       border-radius: 9999px;
       background-color: var(--bg-card);
       -webkit-backdrop-filter: blur(var(--card-blur));
       backdrop-filter: blur(var(--card-blur));
       border: 1px solid var(--border-card);
-      color: var(--text-primary);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
       cursor: pointer;
-      max-width: 100%;
+      transition: border-color 150ms ease, color 150ms ease;
+    }
+
+    .sync-status-pill:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+      color: var(--text-primary);
+    }
+
+    .sync-status-pill.hidden {
+      display: none !important;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .sync-status-pill[data-sync-state="synced"] .sync-dot {
+      background-color: var(--accent);
+    }
+
+    .sync-status-pill[data-sync-state="synced"] #sync-status-text {
+      color: var(--text-primary);
+    }
+
+    .sync-status-pill[data-sync-state="syncing"] .sync-dot {
+      background-color: var(--accent);
+      animation: syncPulse 1.1s ease-in-out infinite;
+    }
+
+    .sync-status-pill[data-sync-state="offline"] .sync-dot {
+      background-color: var(--text-secondary);
+    }
+
+    .sync-status-pill[data-sync-state="error"] .sync-dot {
+      background-color: transparent;
+      border: 1.5px solid var(--text-secondary);
+    }
+
+    @keyframes syncPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .auth-signin-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background-color: var(--bg-card);
+      -webkit-backdrop-filter: blur(var(--card-blur));
+      backdrop-filter: blur(var(--card-blur));
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
       transition: border-color 150ms ease, background-color 150ms ease;
     }
 
-    .account-pill-btn:hover {
-      border-color: rgba(52, 211, 153, 0.55);
-      background-color: rgba(30, 41, 59, 0.68);
+    .auth-signin-btn:hover {
+      border-color: var(--accent);
+      background-color: rgba(var(--accent-rgb), 0.12);
     }
 
-    .account-avatar {
+    .auth-signin-btn.hidden {
+      display: none !important;
+    }
+
+    .auth-user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 6px 4px 5px;
+      border-radius: 9999px;
+      background-color: var(--bg-card);
+      -webkit-backdrop-filter: blur(var(--card-blur));
+      backdrop-filter: blur(var(--card-blur));
+      border: 1px solid var(--border-card);
+      max-width: 100%;
+    }
+
+    .auth-user-pill.hidden {
+      display: none !important;
+    }
+
+    .auth-avatar {
       width: 22px;
       height: 22px;
       border-radius: 9999px;
@@ -66,200 +139,67 @@
       font-size: 0.7rem;
       font-weight: 700;
       color: var(--accent);
-      background-color: rgba(52, 211, 153, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.35);
+      background-color: rgba(var(--accent-rgb), 0.14);
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
       overflow: hidden;
       flex-shrink: 0;
       text-transform: uppercase;
     }
 
-    .account-avatar img {
+    .auth-avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .account-avatar-lg {
-      width: 38px;
-      height: 38px;
-      font-size: 0.9rem;
-    }
-
-    .auth-gate-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      background:
-        radial-gradient(circle at top right, rgba(52, 211, 153, 0.12), transparent 45%),
-        rgba(11, 17, 32, 0.94);
-      -webkit-backdrop-filter: blur(16px);
-      backdrop-filter: blur(16px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow-y: auto;
-    }
-
-    .auth-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 75;
-      background-color: rgba(2, 6, 23, 0.78);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow-y: auto;
-    }
-
-    .auth-gate-backdrop.hidden,
-    .auth-modal-backdrop.hidden {
-      display: none !important;
-    }
-
-    .auth-panel {
-      width: 100%;
-      max-width: 470px;
-      max-height: 90dvh;
-      overflow-y: auto;
-      padding: 22px;
-      margin: auto;
-    }
-
-    @media (min-width: 640px) {
-      .auth-panel {
-        padding: 26px;
-      }
-    }
-
-    .account-card {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
+    .guest-sync-banner,
+    .storage-notice-banner {
       border-radius: 12px;
       border: 1px solid var(--border-card);
-      background-color: rgba(255, 255, 255, 0.035);
-      transition: border-color 150ms ease, background-color 150ms ease;
-    }
-
-    .account-card:hover {
-      border-color: rgba(52, 211, 153, 0.45);
-      background-color: rgba(255, 255, 255, 0.06);
-    }
-
-    .account-card-main {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-      min-width: 0;
-      text-align: left;
-      background: transparent;
-      border: 0;
-      padding: 0;
-      color: inherit;
-      cursor: pointer;
-    }
-
-    .auth-badge-google,
-    .auth-badge-local {
-      display: inline-flex;
-      align-items: center;
-      padding: 1px 7px;
-      border-radius: 9999px;
-      font-size: 0.65rem;
-      font-weight: 600;
-      flex-shrink: 0;
-    }
-
-    .auth-badge-google {
-      color: #60A5FA;
-      background-color: rgba(96, 165, 250, 0.14);
-      border: 1px solid rgba(96, 165, 250, 0.35);
-    }
-
-    .auth-badge-local {
-      color: var(--accent);
-      background-color: rgba(52, 211, 153, 0.12);
-      border: 1px solid rgba(52, 211, 153, 0.3);
-    }
-
-    .auth-divider {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 16px 0;
+      background-color: var(--bg-card);
+      -webkit-backdrop-filter: blur(var(--card-blur));
+      backdrop-filter: blur(var(--card-blur));
+      padding: 8px 12px;
+      font-size: 0.75rem;
       color: var(--text-secondary);
-      font-size: 0.75rem;
-    }
-
-    .auth-divider::before,
-    .auth-divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background-color: var(--border-card);
-    }
-
-    .auth-alert-info {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(52, 211, 153, 0.28);
-      background-color: rgba(52, 211, 153, 0.08);
-      color: var(--text-primary);
-      font-size: 0.75rem;
       line-height: 1.45;
     }
 
-    .auth-alert-error {
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      background-color: rgba(248, 113, 113, 0.12);
-      color: #FCA5A5;
-      font-size: 0.75rem;
-      line-height: 1.45;
+    .storage-notice-banner {
+      border-color: rgba(var(--accent-rgb), 0.35);
     }
 
-    .btn-danger-soft {
-      background-color: rgba(248, 113, 113, 0.12);
-      color: #FCA5A5;
-      border: 1px solid rgba(248, 113, 113, 0.32);
-      border-radius: 10px;
-      cursor: pointer;
-      transition: background-color 150ms ease, border-color 150ms ease;
-    }
-
-    .btn-danger-soft:hover:not(:disabled) {
-      background-color: rgba(248, 113, 113, 0.2);
-      border-color: rgba(248, 113, 113, 0.55);
+    .guest-sync-banner.hidden,
+    .storage-notice-banner.hidden {
+      display: none !important;
     }
   </style>
-  <script id="gmail-storage-bootstrap">
+  <script id="selfstudy-storage-bootstrap">
     (function () {
       'use strict';
 
-      // Tuỳ chọn: Dán sẵn Google OAuth Client ID tại đây (hoặc nhập trực tiếp trên giao diện web)
-      var DEFAULT_GOOGLE_CLIENT_ID = '';
-
-      var AUTH_CURRENT_KEY = 'selfstudy_auth_current_v1';
-      var AUTH_ACCOUNTS_KEY = 'selfstudy_auth_accounts_v1';
-      var AUTH_GCLIENT_KEY = 'selfstudy_auth_google_client_id_v1';
-      var LEGACY_DATA_KEY = 'selfstudy_v1';
-      var LEGACY_BACKUP_KEY = 'selfstudy_v1_legacy_backup';
+      var STUDY_DAY_OFFSET_MS = 4 * 3600 * 1000;
+      var GUEST_STORE_KEY = 'selfstudy_v1';
+      var LAST_UID_KEY = 'selfstudy_last_uid';
       var COLLAPSE_PREFIX = 'ui.collapse.';
+      var BACKUP_PREFIX = 'selfstudy_backup_';
+
+      // Yêu cầu trình duyệt giữ bộ nhớ bền vững (tránh tự xóa localStorage/IndexedDB)
+      try {
+        if (navigator.storage && typeof navigator.storage.persist === 'function') {
+          navigator.storage.persist().catch(function () {});
+        }
+      } catch (_) {
+        // Bỏ qua nếu trình duyệt không hỗ trợ
+      }
 
       var origGetItem = Storage.prototype.getItem;
       var origSetItem = Storage.prototype.setItem;
       var origRemoveItem = Storage.prototype.removeItem;
       var origKey = Storage.prototype.key;
-
       var ls = window.localStorage;
+
       function rawGetItem(k) {
         return origGetItem.call(ls, k);
       }
@@ -272,49 +212,18 @@
       function rawKey(i) {
         return origKey.call(ls, i);
       }
-      function rawLength() {
-        return ls.length;
+
+      function pad2(n) {
+        return String(Math.floor(Math.max(0, n))).padStart(2, '0');
       }
 
-      function normalizeEmail(email) {
-        return String(email || '').trim().toLowerCase();
+      function computeStudyDayKey(ts) {
+        var d = new Date(ts - STUDY_DAY_OFFSET_MS);
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
       }
 
-      function isValidGmail(email) {
-        var norm = normalizeEmail(email);
-        if (!norm || norm.indexOf('..') !== -1) return false;
-        return /^[a-z0-9](?:[a-z0-9._+-]{0,62}[a-z0-9])?@(?:gmail|googlemail)\.com$/i.test(norm);
-      }
-
-      function userNs(email) {
-        return encodeURIComponent(normalizeEmail(email));
-      }
-
-      function dataKeyFor(email) {
-        return 'selfstudy_v1::gmail::' + userNs(email);
-      }
-
-      function collapsePrefixFor(email) {
-        return 'ui.collapse::gmail::' + userNs(email) + '::';
-      }
-
-      function getActiveEmail() {
-        try {
-          var email = normalizeEmail(rawGetItem(AUTH_CURRENT_KEY));
-          return isValidGmail(email) ? email : '';
-        } catch (_) {
-          return '';
-        }
-      }
-
-      function mapKey(key, activeEmail) {
-        if (key === LEGACY_DATA_KEY) {
-          return activeEmail ? dataKeyFor(activeEmail) : null;
-        }
-        if (typeof key === 'string' && key.indexOf(COLLAPSE_PREFIX) === 0) {
-          return activeEmail ? collapsePrefixFor(activeEmail) + key.slice(COLLAPSE_PREFIX.length) : null;
-        }
-        return key;
+      function studyMonthKey(ts) {
+        return computeStudyDayKey(ts).slice(0, 7);
       }
 
       function isWindowLocalStorage(ctx) {
@@ -325,322 +234,1183 @@
         }
       }
 
+      function cleanUid(uid) {
+        var s = String(uid || '').trim();
+        return /^[A-Za-z0-9_.:-]{1,128}$/.test(s) ? s : '';
+      }
+
+      var activeUid = cleanUid(rawGetItem(LAST_UID_KEY));
+      var corruptLocks = {};
+      var onLocalDirtyCallback = null;
+      var isInternalWrite = false;
+
+      function getActiveUid() {
+        return activeUid;
+      }
+
+      function getStoreKeyForUid(uid) {
+        return uid ? ('selfstudy_' + uid) : GUEST_STORE_KEY;
+      }
+
+      function getActiveStoreKey() {
+        return getStoreKeyForUid(activeUid);
+      }
+
+      function collapseKeyFor(uid, suffix) {
+        return 'selfstudy_collapse_' + (uid || 'guest') + '_' + suffix;
+      }
+
+      function createEmptyPendingDirty() {
+        return {
+          tasks: {},
+          plans: {},
+          docGroups: {},
+          linkChanges: {},
+          sessions: {},
+          breakCount: false,
+          settings: false
+        };
+      }
+
+      function createEmptyCanonical() {
+        return {
+          tasks: {},
+          plans: {},
+          docGroups: {},
+          sessions: {},
+          breakCount: {
+            dayKey: computeStudyDayKey(Date.now()),
+            count: 0,
+            updatedAt: 0
+          },
+          settings: {
+            activeTaskId: null,
+            fastMode: false,
+            updatedAt: 0
+          },
+          timerState: null,
+          knownMonths: {},
+          pendingDirty: createEmptyPendingDirty()
+        };
+      }
+
+      function normalizeUrlSimple(rawUrl) {
+        if (typeof rawUrl !== 'string') return '';
+        var s = rawUrl.trim();
+        if (!s) return '';
+        if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(s)) s = 'https://' + s;
+        try {
+          var u = new URL(s);
+          if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+          return u.href;
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function sanitizeTask(t, forceDeleted) {
+        if (!t || typeof t !== 'object') return null;
+        var id = typeof t.id === 'string' && t.id ? t.id : '';
+        var name = typeof t.name === 'string' ? t.name.trim().slice(0, 120) : '';
+        if (!id || (!name && !forceDeleted && !t.deleted)) return null;
+        var est = Number(t.estimatedHours);
+        return {
+          id: id,
+          name: name,
+          completed: Boolean(t.completed),
+          estimatedHours: Number.isFinite(est) && est > 0 ? est : null,
+          createdAt: Number.isFinite(t.createdAt) ? Math.round(t.createdAt) : 0,
+          updatedAt: Number.isFinite(t.updatedAt) ? Math.round(t.updatedAt) : (Number.isFinite(t.createdAt) ? Math.round(t.createdAt) : 0),
+          deleted: Boolean(forceDeleted || t.deleted)
+        };
+      }
+
+      function sanitizePlan(p, forceDeleted) {
+        if (!p || typeof p !== 'object') return null;
+        var target = Number(p.targetHours);
+        return {
+          title: typeof p.title === 'string' ? p.title.slice(0, 120) : '',
+          targetHours: Number.isFinite(target) && target > 0 ? target : 0,
+          updatedAt: Number.isFinite(p.updatedAt) ? Math.round(p.updatedAt) : 0,
+          deleted: Boolean(forceDeleted || p.deleted)
+        };
+      }
+
+      function sanitizeLink(l, forceDeleted) {
+        if (!l || typeof l !== 'object') return null;
+        var id = typeof l.id === 'string' && l.id ? l.id : '';
+        if (!id) return null;
+        var deleted = Boolean(forceDeleted || l.deleted);
+        var url = typeof l.url === 'string' ? (normalizeUrlSimple(l.url) || (deleted ? l.url : '')) : '';
+        if (!deleted && !url) return null;
+        return {
+          id: id,
+          title: typeof l.title === 'string' ? l.title.trim().slice(0, 120) : '',
+          url: url,
+          updatedAt: Number.isFinite(l.updatedAt) ? Math.round(l.updatedAt) : 0,
+          deleted: deleted
+        };
+      }
+
+      function sanitizeSession(s) {
+        if (!s || typeof s !== 'object') return null;
+        var id = typeof s.id === 'string' && s.id ? s.id : '';
+        if (!id || !Number.isFinite(s.startedAt) || !Number.isFinite(s.durationSec) || s.durationSec <= 0) return null;
+        var startedAt = Math.round(s.startedAt);
+        return {
+          id: id,
+          startedAt: startedAt,
+          durationSec: Math.round(s.durationSec),
+          taskId: typeof s.taskId === 'string' && s.taskId ? s.taskId : null,
+          taskName: typeof s.taskName === 'string' && s.taskName.trim() ? s.taskName.trim().slice(0, 120) : 'Học tự do',
+          updatedAt: Number.isFinite(s.updatedAt) ? Math.round(s.updatedAt) : startedAt
+        };
+      }
+
+      function hydrateCanonicalFromRaw(parsed) {
+        var canon = createEmptyCanonical();
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return canon;
+        var sync = parsed._sync && typeof parsed._sync === 'object' ? parsed._sync : {};
+
+        if (Array.isArray(parsed.tasks)) {
+          for (var i = 0; i < parsed.tasks.length; i++) {
+            var st = sanitizeTask(parsed.tasks[i], false);
+            if (st) canon.tasks[st.id] = st;
+          }
+        }
+        if (sync.taskTombstones && typeof sync.taskTombstones === 'object') {
+          var tKeys = Object.keys(sync.taskTombstones);
+          for (var ti = 0; ti < tKeys.length; ti++) {
+            var tTomb = sanitizeTask(sync.taskTombstones[tKeys[ti]], true);
+            if (tTomb) {
+              var exT = canon.tasks[tTomb.id];
+              if (!exT || tTomb.updatedAt >= exT.updatedAt) {
+                canon.tasks[tTomb.id] = tTomb;
+              }
+            }
+          }
+        }
+
+        if (parsed.plans && typeof parsed.plans === 'object' && !Array.isArray(parsed.plans)) {
+          var pKeys = Object.keys(parsed.plans);
+          for (var pi = 0; pi < pKeys.length; pi++) {
+            var pk = pKeys[pi];
+            var sp = sanitizePlan(parsed.plans[pk], false);
+            if (sp) canon.plans[pk] = sp;
+          }
+        }
+        if (sync.planTombstones && typeof sync.planTombstones === 'object') {
+          var ptKeys = Object.keys(sync.planTombstones);
+          for (var pti = 0; pti < ptKeys.length; pti++) {
+            var ptk = ptKeys[pti];
+            var pTomb = sanitizePlan(sync.planTombstones[ptk], true);
+            if (pTomb) {
+              var exP = canon.plans[ptk];
+              if (!exP || pTomb.updatedAt >= exP.updatedAt) {
+                canon.plans[ptk] = pTomb;
+              }
+            }
+          }
+        }
+
+        if (Array.isArray(parsed.docGroups)) {
+          for (var gi = 0; gi < parsed.docGroups.length; gi++) {
+            var rawG = parsed.docGroups[gi];
+            if (!rawG || typeof rawG !== 'object' || !rawG.id) continue;
+            var gid = String(rawG.id);
+            var linksMap = {};
+            if (Array.isArray(rawG.links)) {
+              for (var li = 0; li < rawG.links.length; li++) {
+                var sl = sanitizeLink(rawG.links[li], false);
+                if (sl) linksMap[sl.id] = sl;
+              }
+            }
+            canon.docGroups[gid] = {
+              id: gid,
+              name: typeof rawG.name === 'string' ? rawG.name.trim().slice(0, 80) : '',
+              updatedAt: Number.isFinite(rawG.updatedAt) ? Math.round(rawG.updatedAt) : 0,
+              deleted: false,
+              links: linksMap
+            };
+          }
+        }
+        if (sync.docGroupTombstones && typeof sync.docGroupTombstones === 'object') {
+          var gtKeys = Object.keys(sync.docGroupTombstones);
+          for (var gti = 0; gti < gtKeys.length; gti++) {
+            var gtid = gtKeys[gti];
+            var gTomb = sync.docGroupTombstones[gtid];
+            if (!gTomb || typeof gTomb !== 'object') continue;
+            var tombLinks = {};
+            if (gTomb.links && typeof gTomb.links === 'object') {
+              var gtlKeys = Object.keys(gTomb.links);
+              for (var k = 0; k < gtlKeys.length; k++) {
+                var slt = sanitizeLink(gTomb.links[gtlKeys[k]], true);
+                if (slt) tombLinks[slt.id] = slt;
+              }
+            }
+            var gUpdated = Number.isFinite(gTomb.updatedAt) ? Math.round(gTomb.updatedAt) : 0;
+            var exG = canon.docGroups[gtid];
+            if (!exG || gUpdated >= exG.updatedAt) {
+              canon.docGroups[gtid] = {
+                id: gtid,
+                name: typeof gTomb.name === 'string' ? gTomb.name.slice(0, 80) : (exG ? exG.name : ''),
+                updatedAt: gUpdated,
+                deleted: true,
+                links: exG ? exG.links : tombLinks
+              };
+            }
+          }
+        }
+        if (sync.linkTombstones && typeof sync.linkTombstones === 'object') {
+          var ltGroups = Object.keys(sync.linkTombstones);
+          for (var lg = 0; lg < ltGroups.length; lg++) {
+            var lgid = ltGroups[lg];
+            var grp = canon.docGroups[lgid];
+            var mapObj = sync.linkTombstones[lgid];
+            if (!grp || !mapObj || typeof mapObj !== 'object') continue;
+            var lIds = Object.keys(mapObj);
+            for (var li2 = 0; li2 < lIds.length; li2++) {
+              var lTomb = sanitizeLink(mapObj[lIds[li2]], true);
+              if (lTomb) {
+                var exL = grp.links[lTomb.id];
+                if (!exL || lTomb.updatedAt >= exL.updatedAt) {
+                  grp.links[lTomb.id] = lTomb;
+                }
+              }
+            }
+          }
+        }
+
+        if (Array.isArray(parsed.sessions)) {
+          for (var si = 0; si < parsed.sessions.length; si++) {
+            var ss = sanitizeSession(parsed.sessions[si]);
+            if (ss) {
+              canon.sessions[ss.id] = ss;
+              canon.knownMonths[studyMonthKey(ss.startedAt)] = true;
+            }
+          }
+        }
+        if (sync.knownMonths && typeof sync.knownMonths === 'object') {
+          var kmKeys = Object.keys(sync.knownMonths);
+          for (var km = 0; km < kmKeys.length; km++) {
+            if (sync.knownMonths[kmKeys[km]] && /^\d{4}-\d{2}$/.test(kmKeys[km])) {
+              canon.knownMonths[kmKeys[km]] = true;
+            }
+          }
+        }
+
+        if (parsed.breakCount && typeof parsed.breakCount === 'object') {
+          canon.breakCount = {
+            dayKey: typeof parsed.breakCount.dayKey === 'string' ? parsed.breakCount.dayKey : computeStudyDayKey(Date.now()),
+            count: Number.isFinite(parsed.breakCount.count) && parsed.breakCount.count >= 0 ? Math.floor(parsed.breakCount.count) : 0,
+            updatedAt: Number.isFinite(sync.breakCountUpdatedAt) ? Math.round(sync.breakCountUpdatedAt) : 0
+          };
+        }
+
+        if (parsed.settings && typeof parsed.settings === 'object') {
+          canon.settings = {
+            activeTaskId: typeof parsed.settings.activeTaskId === 'string' && parsed.settings.activeTaskId ? parsed.settings.activeTaskId : null,
+            fastMode: Boolean(parsed.settings.fastMode),
+            updatedAt: Number.isFinite(parsed.settings.updatedAt) ? Math.round(parsed.settings.updatedAt) : 0
+          };
+        }
+
+        if (parsed.timerState && typeof parsed.timerState === 'object') {
+          canon.timerState = parsed.timerState;
+        }
+
+        if (sync.pendingDirty && typeof sync.pendingDirty === 'object') {
+          var pd = sync.pendingDirty;
+          canon.pendingDirty = {
+            tasks: pd.tasks && typeof pd.tasks === 'object' ? pd.tasks : {},
+            plans: pd.plans && typeof pd.plans === 'object' ? pd.plans : {},
+            docGroups: pd.docGroups && typeof pd.docGroups === 'object' ? pd.docGroups : {},
+            linkChanges: pd.linkChanges && typeof pd.linkChanges === 'object' ? pd.linkChanges : {},
+            sessions: pd.sessions && typeof pd.sessions === 'object' ? pd.sessions : {},
+            breakCount: Boolean(pd.breakCount),
+            settings: Boolean(pd.settings)
+          };
+        }
+
+        return canon;
+      }
+
+      function projectStoreForApp(canon) {
+        var tasksArr = [];
+        var taskKeys = Object.keys(canon.tasks);
+        for (var i = 0; i < taskKeys.length; i++) {
+          var t = canon.tasks[taskKeys[i]];
+          if (t && !t.deleted) {
+            tasksArr.push({
+              id: t.id,
+              name: t.name,
+              completed: Boolean(t.completed),
+              estimatedHours: t.estimatedHours,
+              createdAt: t.createdAt,
+              updatedAt: t.updatedAt
+            });
+          }
+        }
+        tasksArr.sort(function (a, b) {
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        var plansObj = {};
+        var planKeys = Object.keys(canon.plans);
+        for (var pi = 0; pi < planKeys.length; pi++) {
+          var pk = planKeys[pi];
+          var p = canon.plans[pk];
+          if (p && !p.deleted) {
+            plansObj[pk] = {
+              title: p.title,
+              targetHours: p.targetHours,
+              updatedAt: p.updatedAt
+            };
+          }
+        }
+
+        var groupsArr = [];
+        var groupKeys = Object.keys(canon.docGroups);
+        for (var gi = 0; gi < groupKeys.length; gi++) {
+          var g = canon.docGroups[groupKeys[gi]];
+          if (!g || g.deleted) continue;
+          var linksArr = [];
+          var linkKeys = Object.keys(g.links || {});
+          for (var li = 0; li < linkKeys.length; li++) {
+            var l = g.links[linkKeys[li]];
+            if (l && !l.deleted) {
+              linksArr.push({
+                id: l.id,
+                title: l.title,
+                url: l.url,
+                updatedAt: l.updatedAt
+              });
+            }
+          }
+          linksArr.sort(function (a, b) {
+            return (a.updatedAt || 0) - (b.updatedAt || 0);
+          });
+          groupsArr.push({
+            id: g.id,
+            name: g.name,
+            updatedAt: g.updatedAt,
+            links: linksArr
+          });
+        }
+
+        var sessionsArr = [];
+        var sessKeys = Object.keys(canon.sessions);
+        for (var si = 0; si < sessKeys.length; si++) {
+          var s = canon.sessions[sessKeys[si]];
+          if (s) sessionsArr.push(Object.assign({}, s));
+        }
+        sessionsArr.sort(function (a, b) {
+          return a.startedAt - b.startedAt;
+        });
+
+        var activeTaskId = canon.settings.activeTaskId;
+        if (activeTaskId && (!canon.tasks[activeTaskId] || canon.tasks[activeTaskId].deleted)) {
+          activeTaskId = null;
+        }
+
+        var out = {
+          version: 1,
+          sessions: sessionsArr,
+          tasks: tasksArr,
+          plans: plansObj,
+          docGroups: groupsArr,
+          breakCount: {
+            dayKey: canon.breakCount.dayKey,
+            count: canon.breakCount.count
+          },
+          settings: {
+            activeTaskId: activeTaskId,
+            fastMode: Boolean(canon.settings.fastMode),
+            updatedAt: canon.settings.updatedAt || 0
+          }
+        };
+        if (canon.timerState) {
+          out.timerState = canon.timerState;
+        }
+        return out;
+      }
+
+      function serializeCanonicalEnvelope(canon) {
+        var proj = projectStoreForApp(canon);
+
+        var taskTombstones = {};
+        var tKeys = Object.keys(canon.tasks);
+        for (var i = 0; i < tKeys.length; i++) {
+          var t = canon.tasks[tKeys[i]];
+          if (t && t.deleted) taskTombstones[t.id] = t;
+        }
+
+        var planTombstones = {};
+        var pKeys = Object.keys(canon.plans);
+        for (var pi = 0; pi < pKeys.length; pi++) {
+          var pk = pKeys[pi];
+          var p = canon.plans[pk];
+          if (p && p.deleted) planTombstones[pk] = p;
+        }
+
+        var docGroupTombstones = {};
+        var linkTombstones = {};
+        var gKeys = Object.keys(canon.docGroups);
+        for (var gi = 0; gi < gKeys.length; gi++) {
+          var gid = gKeys[gi];
+          var g = canon.docGroups[gid];
+          if (!g) continue;
+          if (g.deleted) {
+            docGroupTombstones[gid] = g;
+          } else {
+            var lKeys = Object.keys(g.links || {});
+            for (var li = 0; li < lKeys.length; li++) {
+              var l = g.links[lKeys[li]];
+              if (l && l.deleted) {
+                if (!linkTombstones[gid]) linkTombstones[gid] = {};
+                linkTombstones[gid][l.id] = l;
+              }
+            }
+          }
+        }
+
+        proj._sync = {
+          taskTombstones: taskTombstones,
+          planTombstones: planTombstones,
+          docGroupTombstones: docGroupTombstones,
+          linkTombstones: linkTombstones,
+          knownMonths: canon.knownMonths,
+          pendingDirty: canon.pendingDirty,
+          breakCountUpdatedAt: canon.breakCount.updatedAt || 0
+        };
+        return proj;
+      }
+
+      function safeReadStoreEnvelope(storageKey) {
+        var rawText = '';
+        try {
+          rawText = rawGetItem(storageKey);
+        } catch (_) {
+          return { ok: true, empty: true, data: null };
+        }
+        if (!rawText) return { ok: true, empty: true, data: null };
+        try {
+          var parsed = JSON.parse(rawText);
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            throw new Error('Invalid store object');
+          }
+          return { ok: true, empty: false, data: parsed };
+        } catch (_) {
+          if (!corruptLocks[storageKey]) {
+            var backupKey = BACKUP_PREFIX + Date.now();
+            try {
+              rawSetItem(backupKey, rawText);
+            } catch (e2) {
+              // Không ghi đè key gốc ngay cả khi backup gặp lỗi
+            }
+            corruptLocks[storageKey] = {
+              storageKey: storageKey,
+              backupKey: backupKey,
+              rawText: rawText
+            };
+          }
+          return {
+            ok: false,
+            empty: false,
+            backupKey: corruptLocks[storageKey].backupKey,
+            rawText: rawText
+          };
+        }
+      }
+
+      var canonical = createEmptyCanonical();
+      (function initCanonicalOnBoot() {
+        var key = getActiveStoreKey();
+        var res = safeReadStoreEnvelope(key);
+        if (res.ok && res.data) {
+          canonical = hydrateCanonicalFromRaw(res.data);
+        }
+      })();
+
+      function writeCanonicalToKey(storageKey, canon) {
+        if (corruptLocks[storageKey]) return false;
+        try {
+          isInternalWrite = true;
+          rawSetItem(storageKey, JSON.stringify(serializeCanonicalEnvelope(canon)));
+          return true;
+        } catch (_) {
+          return false;
+        } finally {
+          isInternalWrite = false;
+        }
+      }
+
+      function writeCanonicalNow() {
+        return writeCanonicalToKey(getActiveStoreKey(), canonical);
+      }
+
+      function diffAndApplyLocalSave(nextStore) {
+        var nowTs = Date.now();
+        var changed = false;
+
+        // 1. Tasks (upsert + tombstones for deleted/cleared tasks)
+        var nextTaskIds = {};
+        if (Array.isArray(nextStore.tasks)) {
+          for (var i = 0; i < nextStore.tasks.length; i++) {
+            var nt = sanitizeTask(nextStore.tasks[i], false);
+            if (!nt) continue;
+            nextTaskIds[nt.id] = true;
+            var oldT = canonical.tasks[nt.id];
+            var taskModified = !oldT ||
+              oldT.deleted ||
+              oldT.name !== nt.name ||
+              Boolean(oldT.completed) !== Boolean(nt.completed) ||
+              (oldT.estimatedHours !== nt.estimatedHours) ||
+              (nt.updatedAt > oldT.updatedAt);
+            if (taskModified) {
+              nt.updatedAt = Math.max(nowTs, nt.updatedAt || 0, oldT ? (oldT.updatedAt || 0) + 1 : 0);
+              nt.deleted = false;
+              canonical.tasks[nt.id] = nt;
+              canonical.pendingDirty.tasks[nt.id] = true;
+              changed = true;
+            }
+          }
+        }
+        var oldTaskKeys = Object.keys(canonical.tasks);
+        for (var ti = 0; ti < oldTaskKeys.length; ti++) {
+          var tid = oldTaskKeys[ti];
+          var curT = canonical.tasks[tid];
+          if (curT && !curT.deleted && !nextTaskIds[tid]) {
+            canonical.tasks[tid] = Object.assign({}, curT, {
+              deleted: true,
+              updatedAt: Math.max(nowTs, (curT.updatedAt || 0) + 1)
+            });
+            canonical.pendingDirty.tasks[tid] = true;
+            changed = true;
+          }
+        }
+
+        // 2. Plans (upsert + tombstones)
+        var nextPlanKeys = {};
+        if (nextStore.plans && typeof nextStore.plans === 'object' && !Array.isArray(nextStore.plans)) {
+          var npKeys = Object.keys(nextStore.plans);
+          for (var pi = 0; pi < npKeys.length; pi++) {
+            var pk = npKeys[pi];
+            var np = sanitizePlan(nextStore.plans[pk], false);
+            if (!np) continue;
+            nextPlanKeys[pk] = true;
+            var oldP = canonical.plans[pk];
+            var planModified = !oldP ||
+              oldP.deleted ||
+              oldP.title !== np.title ||
+              oldP.targetHours !== np.targetHours ||
+              (np.updatedAt > oldP.updatedAt);
+            if (planModified) {
+              np.updatedAt = Math.max(nowTs, np.updatedAt || 0, oldP ? (oldP.updatedAt || 0) + 1 : 0);
+              np.deleted = false;
+              canonical.plans[pk] = np;
+              canonical.pendingDirty.plans[pk] = true;
+              changed = true;
+            }
+          }
+        }
+        var oldPlanKeys = Object.keys(canonical.plans);
+        for (var opi = 0; opi < oldPlanKeys.length; opi++) {
+          var opk = oldPlanKeys[opi];
+          var curP = canonical.plans[opk];
+          if (curP && !curP.deleted && !nextPlanKeys[opk]) {
+            canonical.plans[opk] = Object.assign({}, curP, {
+              deleted: true,
+              updatedAt: Math.max(nowTs, (curP.updatedAt || 0) + 1)
+            });
+            canonical.pendingDirty.plans[opk] = true;
+            changed = true;
+          }
+        }
+
+        // 3. DocGroups & Links (upsert + tombstones)
+        var nextGroupIds = {};
+        if (Array.isArray(nextStore.docGroups)) {
+          for (var gi = 0; gi < nextStore.docGroups.length; gi++) {
+            var rawG = nextStore.docGroups[gi];
+            if (!rawG || typeof rawG !== 'object' || !rawG.id) continue;
+            var gid = String(rawG.id);
+            var gName = typeof rawG.name === 'string' ? rawG.name.trim().slice(0, 80) : '';
+            if (!gName) continue;
+            nextGroupIds[gid] = true;
+            var oldG = canonical.docGroups[gid];
+            var gUpdatedIn = Number.isFinite(rawG.updatedAt) ? Math.round(rawG.updatedAt) : 0;
+
+            if (!oldG) {
+              var newLinksMap = {};
+              if (Array.isArray(rawG.links)) {
+                for (var li = 0; li < rawG.links.length; li++) {
+                  var nl = sanitizeLink(rawG.links[li], false);
+                  if (nl) {
+                    nl.updatedAt = Math.max(nowTs, nl.updatedAt || 0);
+                    newLinksMap[nl.id] = nl;
+                  }
+                }
+              }
+              canonical.docGroups[gid] = {
+                id: gid,
+                name: gName,
+                updatedAt: Math.max(nowTs, gUpdatedIn),
+                deleted: false,
+                links: newLinksMap
+              };
+              canonical.pendingDirty.docGroups[gid] = true;
+              changed = true;
+            } else {
+              if (oldG.deleted || oldG.name !== gName || gUpdatedIn > oldG.updatedAt) {
+                oldG.name = gName;
+                oldG.deleted = false;
+                oldG.updatedAt = Math.max(nowTs, gUpdatedIn, (oldG.updatedAt || 0) + 1);
+                canonical.pendingDirty.docGroups[gid] = true;
+                changed = true;
+              }
+
+              var nextLinkIds = {};
+              if (Array.isArray(rawG.links)) {
+                for (var li2 = 0; li2 < rawG.links.length; li2++) {
+                  var nl2 = sanitizeLink(rawG.links[li2], false);
+                  if (!nl2) continue;
+                  nextLinkIds[nl2.id] = true;
+                  var oldL = oldG.links[nl2.id];
+                  var linkModified = !oldL ||
+                    oldL.deleted ||
+                    oldL.title !== nl2.title ||
+                    oldL.url !== nl2.url ||
+                    (nl2.updatedAt > oldL.updatedAt);
+                  if (linkModified) {
+                    nl2.updatedAt = Math.max(nowTs, nl2.updatedAt || 0, oldL ? (oldL.updatedAt || 0) + 1 : 0);
+                    nl2.deleted = false;
+                    oldG.links[nl2.id] = nl2;
+                    if (!canonical.pendingDirty.linkChanges[gid]) canonical.pendingDirty.linkChanges[gid] = {};
+                    canonical.pendingDirty.linkChanges[gid][nl2.id] = true;
+                    changed = true;
+                  }
+                }
+              }
+              var oldLinkKeys = Object.keys(oldG.links || {});
+              for (var oli = 0; oli < oldLinkKeys.length; oli++) {
+                var lid = oldLinkKeys[oli];
+                var curL = oldG.links[lid];
+                if (curL && !curL.deleted && !nextLinkIds[lid]) {
+                  oldG.links[lid] = Object.assign({}, curL, {
+                    deleted: true,
+                    updatedAt: Math.max(nowTs, (curL.updatedAt || 0) + 1)
+                  });
+                  if (!canonical.pendingDirty.linkChanges[gid]) canonical.pendingDirty.linkChanges[gid] = {};
+                  canonical.pendingDirty.linkChanges[gid][lid] = true;
+                  changed = true;
+                }
+              }
+            }
+          }
+        }
+        var oldGroupKeys = Object.keys(canonical.docGroups);
+        for (var ogi = 0; ogi < oldGroupKeys.length; ogi++) {
+          var ogid = oldGroupKeys[ogi];
+          var curG = canonical.docGroups[ogid];
+          if (curG && !curG.deleted && !nextGroupIds[ogid]) {
+            curG.deleted = true;
+            curG.updatedAt = Math.max(nowTs, (curG.updatedAt || 0) + 1);
+            canonical.pendingDirty.docGroups[ogid] = true;
+            changed = true;
+          }
+        }
+
+        // 4. Sessions (chỉ thêm / cập nhật bản mới hơn, TUYỆT ĐỐI không xóa khi đổi ngày)
+        if (Array.isArray(nextStore.sessions)) {
+          for (var si = 0; si < nextStore.sessions.length; si++) {
+            var ns = sanitizeSession(nextStore.sessions[si]);
+            if (!ns) continue;
+            var oldS = canonical.sessions[ns.id];
+            if (!oldS || ns.updatedAt > oldS.updatedAt) {
+              canonical.sessions[ns.id] = ns;
+              var mKey = studyMonthKey(ns.startedAt);
+              canonical.knownMonths[mKey] = true;
+              canonical.pendingDirty.sessions[ns.id] = mKey;
+              changed = true;
+            }
+          }
+        }
+
+        // 5. BreakCount (đổi ngày 04:00 chỉ cập nhật breakCount, không đụng dữ liệu khác)
+        if (nextStore.breakCount && typeof nextStore.breakCount === 'object') {
+          var nextDay = typeof nextStore.breakCount.dayKey === 'string' ? nextStore.breakCount.dayKey : canonical.breakCount.dayKey;
+          var nextCount = Number.isFinite(nextStore.breakCount.count) && nextStore.breakCount.count >= 0
+            ? Math.floor(nextStore.breakCount.count)
+            : 0;
+          if (nextDay !== canonical.breakCount.dayKey || nextCount !== canonical.breakCount.count) {
+            canonical.breakCount = {
+              dayKey: nextDay,
+              count: nextCount,
+              updatedAt: Math.max(nowTs, (canonical.breakCount.updatedAt || 0) + 1)
+            };
+            canonical.pendingDirty.breakCount = true;
+            changed = true;
+          }
+        }
+
+        // 6. Settings
+        if (nextStore.settings && typeof nextStore.settings === 'object') {
+          var nextActiveTaskId = typeof nextStore.settings.activeTaskId === 'string' && nextStore.settings.activeTaskId
+            ? nextStore.settings.activeTaskId
+            : null;
+          var nextFastMode = Boolean(nextStore.settings.fastMode);
+          var nextSetUpd = Number.isFinite(nextStore.settings.updatedAt) ? Math.round(nextStore.settings.updatedAt) : 0;
+          if (nextActiveTaskId !== canonical.settings.activeTaskId ||
+              nextFastMode !== canonical.settings.fastMode ||
+              nextSetUpd > canonical.settings.updatedAt) {
+            canonical.settings = {
+              activeTaskId: nextActiveTaskId,
+              fastMode: nextFastMode,
+              updatedAt: Math.max(nowTs, nextSetUpd, (canonical.settings.updatedAt || 0) + 1)
+            };
+            canonical.pendingDirty.settings = true;
+            changed = true;
+          }
+        }
+
+        // 7. TimerState (chỉ lưu ở máy, không đồng bộ lên cloud)
+        if (nextStore.timerState && typeof nextStore.timerState === 'object') {
+          canonical.timerState = nextStore.timerState;
+        }
+
+        return changed;
+      }
+
       Storage.prototype.getItem = function (key) {
         if (!isWindowLocalStorage(this)) {
           return origGetItem.call(this, key);
         }
-        var activeEmail = getActiveEmail();
-        var mapped = mapKey(String(key), activeEmail);
-        if (mapped === null) return null;
-        return origGetItem.call(this, mapped);
+        var k = String(key);
+        if (k === GUEST_STORE_KEY) {
+          var storeKey = getActiveStoreKey();
+          var res = safeReadStoreEnvelope(storeKey);
+          if (!res.ok || !res.data) return null;
+          canonical = hydrateCanonicalFromRaw(res.data);
+          return JSON.stringify(projectStoreForApp(canonical));
+        }
+        if (k.indexOf(COLLAPSE_PREFIX) === 0) {
+          var suffix = k.slice(COLLAPSE_PREFIX.length);
+          var mappedVal = origGetItem.call(this, collapseKeyFor(activeUid, suffix));
+          if (mappedVal !== null) return mappedVal;
+          if (!activeUid) return origGetItem.call(this, k);
+          return null;
+        }
+        return origGetItem.call(this, k);
       };
 
       Storage.prototype.setItem = function (key, value) {
         if (!isWindowLocalStorage(this)) {
           return origSetItem.call(this, key, value);
         }
-        var activeEmail = getActiveEmail();
-        var mapped = mapKey(String(key), activeEmail);
-        if (mapped === null) return;
-        return origSetItem.call(this, mapped, value);
+        var k = String(key);
+        if (k === GUEST_STORE_KEY) {
+          var storeKey = getActiveStoreKey();
+          if (corruptLocks[storeKey]) {
+            return;
+          }
+          if (isInternalWrite) {
+            return origSetItem.call(this, storeKey, value);
+          }
+          try {
+            var nextStore = JSON.parse(String(value));
+            var dirty = diffAndApplyLocalSave(nextStore);
+            writeCanonicalToKey(storeKey, canonical);
+            if (dirty && typeof onLocalDirtyCallback === 'function') {
+              onLocalDirtyCallback();
+            }
+          } catch (_) {
+            // Bỏ qua nếu payload không hợp lệ
+          }
+          return;
+        }
+        if (k.indexOf(COLLAPSE_PREFIX) === 0) {
+          var suffix = k.slice(COLLAPSE_PREFIX.length);
+          return origSetItem.call(this, collapseKeyFor(activeUid, suffix), value);
+        }
+        return origSetItem.call(this, k, value);
       };
 
       Storage.prototype.removeItem = function (key) {
         if (!isWindowLocalStorage(this)) {
           return origRemoveItem.call(this, key);
         }
-        var activeEmail = getActiveEmail();
-        var mapped = mapKey(String(key), activeEmail);
-        if (mapped === null) return;
-        return origRemoveItem.call(this, mapped);
+        var k = String(key);
+        if (k === GUEST_STORE_KEY) {
+          var storeKey = getActiveStoreKey();
+          if (corruptLocks[storeKey]) return;
+          return origRemoveItem.call(this, storeKey);
+        }
+        if (k.indexOf(COLLAPSE_PREFIX) === 0) {
+          var suffix = k.slice(COLLAPSE_PREFIX.length);
+          return origRemoveItem.call(this, collapseKeyFor(activeUid, suffix));
+        }
+        return origRemoveItem.call(this, k);
       };
 
-      var initialActiveEmail = getActiveEmail();
-      if (!initialActiveEmail) {
-        document.documentElement.classList.add('auth-locked');
+      function switchActiveUid(newUid) {
+        activeUid = cleanUid(newUid);
+        if (activeUid) {
+          rawSetItem(LAST_UID_KEY, activeUid);
+        } else {
+          rawRemoveItem(LAST_UID_KEY);
+        }
+        var key = getActiveStoreKey();
+        var res = safeReadStoreEnvelope(key);
+        if (res.ok && res.data) {
+          canonical = hydrateCanonicalFromRaw(res.data);
+        } else {
+          canonical = createEmptyCanonical();
+        }
+        return projectStoreForApp(canonical);
       }
 
-      // Chặn phím tắt của app.js (Space / F / Escape) khi màn hình đăng nhập hoặc quản lý tài khoản đang mở
-      window.addEventListener('keydown', function (e) {
-        var gate = document.getElementById('auth-gate-modal');
-        var accModal = document.getElementById('account-modal');
-        var gateOpen = gate && !gate.classList.contains('hidden');
-        var accOpen = accModal && !accModal.classList.contains('hidden');
-        if (!gateOpen && !accOpen) return;
+      function mergeRemoteMeta(remote) {
+        if (!remote || typeof remote !== 'object') return false;
+        var updated = false;
 
-        if (e.key === 'Escape') {
-          if (accOpen && !gateOpen) {
-            accModal.classList.add('hidden');
+        if (remote.tasks && typeof remote.tasks === 'object') {
+          var rtIds = Object.keys(remote.tasks);
+          for (var i = 0; i < rtIds.length; i++) {
+            var rid = rtIds[i];
+            var rt = sanitizeTask(remote.tasks[rid], Boolean(remote.tasks[rid] && remote.tasks[rid].deleted));
+            if (!rt) continue;
+            var lt = canonical.tasks[rid];
+            if (!lt || rt.updatedAt >= lt.updatedAt) {
+              if (!lt ||
+                  lt.deleted !== rt.deleted ||
+                  lt.name !== rt.name ||
+                  lt.completed !== rt.completed ||
+                  lt.estimatedHours !== rt.estimatedHours ||
+                  lt.updatedAt !== rt.updatedAt) {
+                canonical.tasks[rid] = rt;
+                updated = true;
+              }
+              if (canonical.pendingDirty.tasks[rid] && (!lt || rt.updatedAt >= lt.updatedAt)) {
+                delete canonical.pendingDirty.tasks[rid];
+              }
+            }
           }
+        }
+
+        if (remote.plans && typeof remote.plans === 'object') {
+          var rpKeys = Object.keys(remote.plans);
+          for (var pi = 0; pi < rpKeys.length; pi++) {
+            var rpk = rpKeys[pi];
+            var rp = sanitizePlan(remote.plans[rpk], Boolean(remote.plans[rpk] && remote.plans[rpk].deleted));
+            if (!rp) continue;
+            var lp = canonical.plans[rpk];
+            if (!lp || rp.updatedAt >= lp.updatedAt) {
+              if (!lp ||
+                  lp.deleted !== rp.deleted ||
+                  lp.title !== rp.title ||
+                  lp.targetHours !== rp.targetHours ||
+                  lp.updatedAt !== rp.updatedAt) {
+                canonical.plans[rpk] = rp;
+                updated = true;
+              }
+              if (canonical.pendingDirty.plans[rpk] && (!lp || rp.updatedAt >= lp.updatedAt)) {
+                delete canonical.pendingDirty.plans[rpk];
+              }
+            }
+          }
+        }
+
+        if (remote.docGroups && typeof remote.docGroups === 'object') {
+          var rgIds = Object.keys(remote.docGroups);
+          for (var gi = 0; gi < rgIds.length; gi++) {
+            var rgid = rgIds[gi];
+            var rawRg = remote.docGroups[rgid];
+            if (!rawRg || typeof rawRg !== 'object') continue;
+            var rgUpdated = Number.isFinite(rawRg.updatedAt) ? Math.round(rawRg.updatedAt) : 0;
+            var rgDeleted = Boolean(rawRg.deleted);
+            var rgName = typeof rawRg.name === 'string' ? rawRg.name.slice(0, 80) : '';
+            var lg = canonical.docGroups[rgid];
+
+            if (!lg) {
+              lg = {
+                id: rgid,
+                name: rgName,
+                updatedAt: rgUpdated,
+                deleted: rgDeleted,
+                links: {}
+              };
+              canonical.docGroups[rgid] = lg;
+              updated = true;
+            } else if (rgUpdated >= lg.updatedAt) {
+              if (lg.name !== rgName || lg.deleted !== rgDeleted || lg.updatedAt !== rgUpdated) {
+                lg.name = rgName;
+                lg.deleted = rgDeleted;
+                lg.updatedAt = rgUpdated;
+                updated = true;
+              }
+              if (canonical.pendingDirty.docGroups[rgid]) {
+                delete canonical.pendingDirty.docGroups[rgid];
+              }
+            }
+
+            if (rawRg.links && typeof rawRg.links === 'object') {
+              var rlIds = Object.keys(rawRg.links);
+              for (var li = 0; li < rlIds.length; li++) {
+                var rlid = rlIds[li];
+                var rl = sanitizeLink(rawRg.links[rlid], Boolean(rawRg.links[rlid] && rawRg.links[rlid].deleted));
+                if (!rl) continue;
+                var ll = lg.links[rlid];
+                if (!ll || rl.updatedAt >= ll.updatedAt) {
+                  if (!ll ||
+                      ll.deleted !== rl.deleted ||
+                      ll.title !== rl.title ||
+                      ll.url !== rl.url ||
+                      ll.updatedAt !== rl.updatedAt) {
+                    lg.links[rlid] = rl;
+                    updated = true;
+                  }
+                  if (canonical.pendingDirty.linkChanges[rgid] && canonical.pendingDirty.linkChanges[rgid][rlid]) {
+                    delete canonical.pendingDirty.linkChanges[rgid][rlid];
+                    if (Object.keys(canonical.pendingDirty.linkChanges[rgid]).length === 0) {
+                      delete canonical.pendingDirty.linkChanges[rgid];
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        if (remote.breakCount && typeof remote.breakCount === 'object') {
+          var rbUpd = Number.isFinite(remote.breakCount.updatedAt) ? Math.round(remote.breakCount.updatedAt) : 0;
+          var rbDay = typeof remote.breakCount.dayKey === 'string' ? remote.breakCount.dayKey : '';
+          var rbCount = Number.isFinite(remote.breakCount.count) ? Math.floor(remote.breakCount.count) : 0;
+          var todayKey = computeStudyDayKey(Date.now());
+          if (rbDay === todayKey && rbUpd >= (canonical.breakCount.updatedAt || 0)) {
+            if (canonical.breakCount.dayKey !== rbDay || canonical.breakCount.count !== rbCount) {
+              canonical.breakCount = { dayKey: rbDay, count: rbCount, updatedAt: rbUpd };
+              updated = true;
+            }
+            canonical.pendingDirty.breakCount = false;
+          }
+        }
+
+        if (remote.settings && typeof remote.settings === 'object') {
+          var rsUpd = Number.isFinite(remote.settings.updatedAt) ? Math.round(remote.settings.updatedAt) : 0;
+          if (rsUpd >= (canonical.settings.updatedAt || 0)) {
+            var rsActive = typeof remote.settings.activeTaskId === 'string' && remote.settings.activeTaskId
+              ? remote.settings.activeTaskId
+              : null;
+            var rsFast = Boolean(remote.settings.fastMode);
+            if (canonical.settings.activeTaskId !== rsActive ||
+                canonical.settings.fastMode !== rsFast ||
+                canonical.settings.updatedAt !== rsUpd) {
+              canonical.settings = {
+                activeTaskId: rsActive,
+                fastMode: rsFast,
+                updatedAt: rsUpd
+              };
+              updated = true;
+            }
+            canonical.pendingDirty.settings = false;
+          }
+        }
+
+        if (remote.knownMonths && typeof remote.knownMonths === 'object') {
+          var rkmKeys = Object.keys(remote.knownMonths);
+          for (var km = 0; km < rkmKeys.length; km++) {
+            var mKey = rkmKeys[km];
+            if (remote.knownMonths[mKey] && /^\d{4}-\d{2}$/.test(mKey) && !canonical.knownMonths[mKey]) {
+              canonical.knownMonths[mKey] = true;
+            }
+          }
+        }
+
+        writeCanonicalNow();
+        return updated;
+      }
+
+      function mergeRemoteMonth(monthKey, remoteDoc) {
+        if (!remoteDoc || typeof remoteDoc !== 'object' || !remoteDoc.sessions || typeof remoteDoc.sessions !== 'object') {
+          return false;
+        }
+        var updated = false;
+        var sIds = Object.keys(remoteDoc.sessions);
+        for (var i = 0; i < sIds.length; i++) {
+          var rs = sanitizeSession(remoteDoc.sessions[sIds[i]]);
+          if (!rs) continue;
+          var lsItem = canonical.sessions[rs.id];
+          if (!lsItem || rs.updatedAt > lsItem.updatedAt) {
+            canonical.sessions[rs.id] = rs;
+            canonical.knownMonths[studyMonthKey(rs.startedAt)] = true;
+            if (canonical.pendingDirty.sessions[rs.id] && (!lsItem || rs.updatedAt >= lsItem.updatedAt)) {
+              delete canonical.pendingDirty.sessions[rs.id];
+            }
+            updated = true;
+          }
+        }
+        if (updated) {
+          if (monthKey && /^\d{4}-\d{2}$/.test(monthKey)) {
+            canonical.knownMonths[monthKey] = true;
+          }
+          writeCanonicalNow();
+        }
+        return updated;
+      }
+
+      function getGuestDataSummary() {
+        var res = safeReadStoreEnvelope(GUEST_STORE_KEY);
+        if (!res.ok || !res.data) return { hasData: false, sessions: 0, tasks: 0, docGroups: 0, plans: 0 };
+        var guestCanon = hydrateCanonicalFromRaw(res.data);
+        var proj = projectStoreForApp(guestCanon);
+        var plansLen = Object.keys(proj.plans || {}).length;
+        return {
+          hasData: proj.sessions.length > 0 || proj.tasks.length > 0 || proj.docGroups.length > 0 || plansLen > 0,
+          sessions: proj.sessions.length,
+          tasks: proj.tasks.length,
+          docGroups: proj.docGroups.length,
+          plans: plansLen
+        };
+      }
+
+      function mergeGuestIntoCanonical() {
+        var res = safeReadStoreEnvelope(GUEST_STORE_KEY);
+        if (!res.ok || !res.data) return false;
+        var guestCanon = hydrateCanonicalFromRaw(res.data);
+        var mergedAny = false;
+
+        var gtKeys = Object.keys(guestCanon.tasks);
+        for (var ti = 0; ti < gtKeys.length; ti++) {
+          var tid = gtKeys[ti];
+          var gt = guestCanon.tasks[tid];
+          if (!gt || gt.deleted) continue;
+          var ct = canonical.tasks[tid];
+          if (!ct || gt.updatedAt > ct.updatedAt) {
+            canonical.tasks[tid] = Object.assign({}, gt);
+            canonical.pendingDirty.tasks[tid] = true;
+            mergedAny = true;
+          }
+        }
+
+        var gpKeys = Object.keys(guestCanon.plans);
+        for (var pi = 0; pi < gpKeys.length; pi++) {
+          var pk = gpKeys[pi];
+          var gp = guestCanon.plans[pk];
+          if (!gp || gp.deleted) continue;
+          var cp = canonical.plans[pk];
+          if (!cp || gp.updatedAt > cp.updatedAt) {
+            canonical.plans[pk] = Object.assign({}, gp);
+            canonical.pendingDirty.plans[pk] = true;
+            mergedAny = true;
+          }
+        }
+
+        var ggKeys = Object.keys(guestCanon.docGroups);
+        for (var gi = 0; gi < ggKeys.length; gi++) {
+          var gid = ggKeys[gi];
+          var gg = guestCanon.docGroups[gid];
+          if (!gg || gg.deleted) continue;
+          var cg = canonical.docGroups[gid];
+          if (!cg) {
+            canonical.docGroups[gid] = JSON.parse(JSON.stringify(gg));
+            canonical.pendingDirty.docGroups[gid] = true;
+            mergedAny = true;
+          } else {
+            if (gg.updatedAt > cg.updatedAt) {
+              cg.name = gg.name;
+              cg.deleted = false;
+              cg.updatedAt = gg.updatedAt;
+              canonical.pendingDirty.docGroups[gid] = true;
+              mergedAny = true;
+            }
+            var glKeys = Object.keys(gg.links || {});
+            for (var li = 0; li < glKeys.length; li++) {
+              var lid = glKeys[li];
+              var gl = gg.links[lid];
+              if (!gl || gl.deleted) continue;
+              var cl = cg.links[lid];
+              if (!cl || gl.updatedAt > cl.updatedAt) {
+                cg.links[lid] = Object.assign({}, gl);
+                if (!canonical.pendingDirty.linkChanges[gid]) canonical.pendingDirty.linkChanges[gid] = {};
+                canonical.pendingDirty.linkChanges[gid][lid] = true;
+                mergedAny = true;
+              }
+            }
+          }
+        }
+
+        var gsKeys = Object.keys(guestCanon.sessions);
+        for (var si = 0; si < gsKeys.length; si++) {
+          var sid = gsKeys[si];
+          var gs = guestCanon.sessions[sid];
+          if (!gs) continue;
+          var cs = canonical.sessions[sid];
+          if (!cs || gs.updatedAt > cs.updatedAt) {
+            canonical.sessions[sid] = Object.assign({}, gs);
+            var mKey = studyMonthKey(gs.startedAt);
+            canonical.knownMonths[mKey] = true;
+            canonical.pendingDirty.sessions[sid] = mKey;
+            mergedAny = true;
+          }
+        }
+
+        if (mergedAny) {
+          writeCanonicalNow();
+        }
+        return mergedAny;
+      }
+
+      function getCorruptState() {
+        var key = getActiveStoreKey();
+        return corruptLocks[key] || null;
+      }
+
+      function unlockCorruptKey(storageKey) {
+        var target = storageKey || getActiveStoreKey();
+        delete corruptLocks[target];
+        try {
+          rawRemoveItem(target);
+        } catch (_) {
+          // Ignore
+        }
+        canonical = createEmptyCanonical();
+        writeCanonicalToKey(target, canonical);
+      }
+
+      // Chặn phím tắt Space / F / Escape của app.js khi modal di chuyển dữ liệu đang mở
+      window.addEventListener('keydown', function (e) {
+        var migModal = document.getElementById('guest-migrate-modal');
+        if (!migModal || migModal.classList.contains('hidden')) return;
+        if (e.key === 'Escape') {
+          migModal.classList.add('hidden');
           e.stopImmediatePropagation();
           return;
         }
-
         if (e.code === 'Space' || e.key === 'f' || e.key === 'F') {
           e.stopImmediatePropagation();
         }
       });
 
-      function getAccounts() {
-        try {
-          var raw = rawGetItem(AUTH_ACCOUNTS_KEY);
-          if (!raw) return [];
-          var parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed)) return [];
-          return parsed
-            .filter(function (acc) {
-              return acc && typeof acc === 'object' && isValidGmail(acc.email);
-            })
-            .map(function (acc) {
-              var email = normalizeEmail(acc.email);
-              return {
-                email: email,
-                name: typeof acc.name === 'string' && acc.name.trim() ? acc.name.trim().slice(0, 60) : email.split('@')[0],
-                picture: typeof acc.picture === 'string' ? acc.picture : '',
-                provider: acc.provider === 'google' ? 'google' : 'local',
-                lastLoginAt: Number.isFinite(acc.lastLoginAt) ? acc.lastLoginAt : 0
-              };
-            })
-            .sort(function (a, b) {
-              return (b.lastLoginAt || 0) - (a.lastLoginAt || 0);
-            });
-        } catch (_) {
-          return [];
-        }
-      }
-
-      function saveAccounts(list) {
-        try {
-          rawSetItem(AUTH_ACCOUNTS_KEY, JSON.stringify(list));
-          return true;
-        } catch (_) {
-          return false;
-        }
-      }
-
-      function getGoogleClientId() {
-        try {
-          var stored = String(rawGetItem(AUTH_GCLIENT_KEY) || '').trim();
-          return stored || DEFAULT_GOOGLE_CLIENT_ID;
-        } catch (_) {
-          return DEFAULT_GOOGLE_CLIENT_ID;
-        }
-      }
-
-      function setGoogleClientId(id) {
-        try {
-          var clean = String(id || '').trim();
-          if (clean) {
-            rawSetItem(AUTH_GCLIENT_KEY, clean);
-          } else {
-            rawRemoveItem(AUTH_GCLIENT_KEY);
-          }
-          return true;
-        } catch (_) {
-          return false;
-        }
-      }
-
-      function getLegacyDataInfo() {
-        try {
-          var rawText = rawGetItem(LEGACY_DATA_KEY);
-          if (!rawText) return { exists: false, sessions: 0, tasks: 0, docGroups: 0, plansCount: 0, rawText: '' };
-          var parsed = JSON.parse(rawText);
-          if (!parsed || typeof parsed !== 'object') {
-            return { exists: false, sessions: 0, tasks: 0, docGroups: 0, plansCount: 0, rawText: '' };
-          }
-          var sessions = Array.isArray(parsed.sessions) ? parsed.sessions.length : 0;
-          var tasks = Array.isArray(parsed.tasks) ? parsed.tasks.length : 0;
-          var docGroups = Array.isArray(parsed.docGroups) ? parsed.docGroups.length : 0;
-          var plansCount = parsed.plans && typeof parsed.plans === 'object' ? Object.keys(parsed.plans).length : 0;
-          var exists = sessions > 0 || tasks > 0 || docGroups > 0 || plansCount > 0;
-          return { exists: exists, sessions: sessions, tasks: tasks, docGroups: docGroups, plansCount: plansCount, rawText: rawText };
-        } catch (_) {
-          return { exists: false, sessions: 0, tasks: 0, docGroups: 0, plansCount: 0, rawText: '' };
-        }
-      }
-
-      function migrateLegacyToEmail(email, forceOverwrite) {
-        var norm = normalizeEmail(email);
-        if (!isValidGmail(norm)) return false;
-        var info = getLegacyDataInfo();
-        if (!info.exists || !info.rawText) return false;
-        var targetKey = dataKeyFor(norm);
-        var existingTarget = rawGetItem(targetKey);
-        if (existingTarget && !forceOverwrite) {
-          return false;
-        }
-        try {
-          rawSetItem(targetKey, info.rawText);
-          if (!rawGetItem(LEGACY_BACKUP_KEY)) {
-            rawSetItem(LEGACY_BACKUP_KEY, info.rawText);
-          }
-          rawRemoveItem(LEGACY_DATA_KEY);
-          return true;
-        } catch (_) {
-          return false;
-        }
-      }
-
-      function getAccountStats(email) {
-        var norm = normalizeEmail(email);
-        var empty = { sessions: 0, tasks: 0, docGroups: 0, sizeKb: 0 };
-        if (!isValidGmail(norm)) return empty;
-        try {
-          var rawText = rawGetItem(dataKeyFor(norm));
-          if (!rawText) return empty;
-          var parsed = JSON.parse(rawText);
-          if (!parsed || typeof parsed !== 'object') return empty;
-          return {
-            sessions: Array.isArray(parsed.sessions) ? parsed.sessions.length : 0,
-            tasks: Array.isArray(parsed.tasks) ? parsed.tasks.length : 0,
-            docGroups: Array.isArray(parsed.docGroups) ? parsed.docGroups.length : 0,
-            sizeKb: Math.max(1, Math.round(rawText.length / 1024))
-          };
-        } catch (_) {
-          return empty;
-        }
-      }
-
-      function loginWithProfile(profile) {
-        var norm = normalizeEmail(profile && profile.email);
-        if (!isValidGmail(norm)) {
-          return { ok: false, error: 'Vui lòng nhập địa chỉ Gmail hợp lệ (VD: tenban@gmail.com).' };
-        }
-        var nowTs = Date.now();
-        var accounts = getAccounts();
-        var existingIdx = -1;
-        for (var i = 0; i < accounts.length; i++) {
-          if (accounts[i].email === norm) {
-            existingIdx = i;
-            break;
-          }
-        }
-        var prev = existingIdx >= 0 ? accounts[existingIdx] : null;
-        var cleanName = profile && typeof profile.name === 'string' && profile.name.trim()
-          ? profile.name.trim().slice(0, 60)
-          : (prev && prev.name ? prev.name : norm.split('@')[0]);
-        var cleanPic = profile && typeof profile.picture === 'string' && profile.picture.indexOf('https://') === 0
-          ? profile.picture
-          : (prev ? prev.picture : '');
-        var nextProvider = profile && profile.provider === 'google'
-          ? 'google'
-          : (prev && prev.provider === 'google' ? 'google' : 'local');
-
-        var updatedAcc = {
-          email: norm,
-          name: cleanName,
-          picture: cleanPic,
-          provider: nextProvider,
-          lastLoginAt: nowTs
-        };
-
-        if (existingIdx >= 0) {
-          accounts[existingIdx] = updatedAcc;
-        } else {
-          accounts.push(updatedAcc);
-        }
-        accounts.sort(function (a, b) {
-          return (b.lastLoginAt || 0) - (a.lastLoginAt || 0);
-        });
-        saveAccounts(accounts);
-
-        if (profile && profile.migrateLegacy) {
-          migrateLegacyToEmail(norm, false);
-        }
-
-        rawSetItem(AUTH_CURRENT_KEY, norm);
-        window.location.reload();
-        return { ok: true };
-      }
-
-      function logout() {
-        try {
-          if (window.google && window.google.accounts && window.google.accounts.id && typeof window.google.accounts.id.disableAutoSelect === 'function') {
-            window.google.accounts.id.disableAutoSelect();
-          }
-        } catch (_) {
-          // Ignore GIS cleanup error
-        }
-        rawRemoveItem(AUTH_CURRENT_KEY);
-        window.location.reload();
-      }
-
-      function deleteKeysForAccount(email) {
-        var norm = normalizeEmail(email);
-        if (!isValidGmail(norm)) return;
-        var targetDataKey = dataKeyFor(norm);
-        var cPrefix = collapsePrefixFor(norm);
-        var keysToDelete = [];
-        for (var i = 0; i < rawLength(); i++) {
-          var k = rawKey(i);
-          if (k === targetDataKey || (typeof k === 'string' && k.indexOf(cPrefix) === 0)) {
-            keysToDelete.push(k);
-          }
-        }
-        for (var j = 0; j < keysToDelete.length; j++) {
-          rawRemoveItem(keysToDelete[j]);
-        }
-      }
-
-      function clearAccountData(email) {
-        var norm = normalizeEmail(email);
-        if (!isValidGmail(norm)) return;
-        deleteKeysForAccount(norm);
-        if (norm === getActiveEmail()) {
-          window.location.reload();
-        }
-      }
-
-      function removeAccount(email, deleteData) {
-        var norm = normalizeEmail(email);
-        if (!isValidGmail(norm)) return;
-        var remaining = getAccounts().filter(function (acc) {
-          return acc.email !== norm;
-        });
-        saveAccounts(remaining);
-        if (deleteData) {
-          deleteKeysForAccount(norm);
-        }
-        if (norm === getActiveEmail()) {
-          logout();
-        }
-      }
-
-      function decodeJwtPayload(token) {
-        if (typeof token !== 'string') return null;
-        var parts = token.split('.');
-        if (parts.length < 2) return null;
-        var base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-        while (base64.length % 4 !== 0) {
-          base64 += '=';
-        }
-        var binary = atob(base64);
-        var bytes = new Uint8Array(binary.length);
-        for (var i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
-        var jsonStr = typeof TextDecoder === 'function'
-          ? new TextDecoder('utf-8').decode(bytes)
-          : decodeURIComponent(escape(binary));
-        return JSON.parse(jsonStr);
-      }
-
-      window.SelfStudyAuth = {
-        normalizeEmail: normalizeEmail,
-        isValidGmail: isValidGmail,
-        getActiveEmail: getActiveEmail,
-        getAccounts: getAccounts,
-        getGoogleClientId: getGoogleClientId,
-        setGoogleClientId: setGoogleClientId,
-        getLegacyDataInfo: getLegacyDataInfo,
-        migrateLegacyToEmail: migrateLegacyToEmail,
-        getAccountStats: getAccountStats,
-        loginWithProfile: loginWithProfile,
-        logout: logout,
-        clearAccountData: clearAccountData,
-        removeAccount: removeAccount,
-        decodeJwtPayload: decodeJwtPayload
+      window.__selfStudyStorage = {
+        getActiveUid: getActiveUid,
+        getActiveStoreKey: getActiveStoreKey,
+        switchActiveUid: switchActiveUid,
+        getCanonical: function () { return canonical; },
+        writeCanonicalNow: writeCanonicalNow,
+        projectStoreForApp: function () { return projectStoreForApp(canonical); },
+        mergeRemoteMeta: mergeRemoteMeta,
+        mergeRemoteMonth: mergeRemoteMonth,
+        getGuestDataSummary: getGuestDataSummary,
+        mergeGuestIntoCanonical: mergeGuestIntoCanonical,
+        getCorruptState: getCorruptState,
+        unlockCorruptKey: unlockCorruptKey,
+        setOnLocalDirty: function (fn) { onLocalDirtyCallback = fn; },
+        rawGetItem: rawGetItem,
+        rawSetItem: rawSetItem,
+        rawRemoveItem: rawRemoveItem,
+        computeStudyDayKey: computeStudyDayKey,
+        studyMonthKey: studyMonthKey
       };
     })();
   </script>
@@ -665,13 +1435,48 @@
           <span class="text-xs text-secondary">Streak:</span>
           <span id="header-streak-count" class="mono-num text-sm font-semibold accent-text">0 ngày</span>
         </div>
-        <button type="button" id="btn-account-menu" class="account-pill-btn hidden" title="Chuyển tài khoản Gmail / Quản lý vùng lưu trữ" aria-label="Quản lý tài khoản Gmail">
-          <span id="header-account-avatar" class="account-avatar"></span>
-          <span id="header-account-email" class="text-xs font-medium text-primary truncate max-w-[120px] sm:max-w-[180px]"></span>
-          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-secondary shrink-0"></i>
+        <button type="button" id="sync-status-pill" class="sync-status-pill hidden" data-sync-state="synced" title="Trạng thái đồng bộ đám mây">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="sync-status-text">Đã đồng bộ</span>
         </button>
+        <button type="button" id="btn-google-signin" class="auth-signin-btn">
+          <i data-lucide="log-in" class="w-3.5 h-3.5 accent-icon shrink-0"></i>
+          <span>Đăng nhập bằng Google</span>
+        </button>
+        <div id="auth-user-pill" class="auth-user-pill hidden">
+          <span id="auth-user-avatar" class="auth-avatar"></span>
+          <span id="auth-user-email" class="text-xs font-medium text-primary truncate max-w-[125px] sm:max-w-[180px]"></span>
+          <button type="button" id="btn-google-signout" class="btn-ghost text-xs px-2 py-0.5 text-secondary">Đăng xuất</button>
+        </div>
       </div>
     </header>
+
+    <!-- Guest Mode / Popup / Corrupt Storage Notices -->
+    <div id="guest-mode-banner" class="guest-sync-banner mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <i data-lucide="hard-drive" class="w-3.5 h-3.5 accent-icon shrink-0"></i>
+        <span>Dữ liệu chỉ lưu trên máy này. Đăng nhập Google để đồng bộ giữa các thiết bị.</span>
+      </div>
+    </div>
+
+    <div id="auth-popup-notice" class="storage-notice-banner hidden mb-4 flex items-start justify-between gap-3" role="status">
+      <div class="flex items-start gap-2 min-w-0">
+        <i data-lucide="info" class="w-4 h-4 accent-icon shrink-0 mt-0.5"></i>
+        <span id="auth-popup-notice-text" class="text-primary"></span>
+      </div>
+      <button type="button" id="btn-close-popup-notice" class="btn-ghost text-xs px-2 py-1 shrink-0">Đóng</button>
+    </div>
+
+    <div id="corrupt-storage-banner" class="storage-notice-banner hidden mb-4 flex flex-wrap items-center justify-between gap-2" role="alert">
+      <div class="flex items-center gap-2 min-w-0">
+        <i data-lucide="shield-alert" class="w-4 h-4 accent-icon shrink-0"></i>
+        <span id="corrupt-storage-text" class="text-primary"></span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="btn-download-corrupt-backup" class="btn-secondary text-xs px-2.5 py-1.5">Tải bản sao lưu lỗi</button>
+        <button type="button" id="btn-reset-corrupt-storage" class="btn-accent text-xs px-2.5 py-1.5 font-semibold">Khởi tạo kho mới</button>
+      </div>
+    </div>
 
     <!-- Main 12-Col Desktop / 1-Col Mobile Grid (Mobile DOM Order) -->
     <main class="app-main-grid">
@@ -1007,697 +1812,929 @@
   <!-- Subtle Notification Toast -->
   <div id="app-toast" class="app-toast hidden" role="status" aria-live="polite"></div>
 
-  <!-- Gmail Login Gate (shown when no active Gmail session) -->
-  <div id="auth-gate-modal" class="auth-gate-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
-    <div class="glass-card auth-panel">
-      <div class="flex items-center gap-2.5 mb-2">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <h2 id="auth-gate-title" class="text-lg sm:text-xl font-bold text-primary">Đăng nhập Gmail</h2>
-      </div>
-      <p class="text-xs sm:text-sm text-secondary leading-relaxed mb-5">
-        Mỗi địa chỉ Gmail sở hữu một vùng lưu trữ dữ liệu tách biệt (lịch sử học, streak, task, kế hoạch và tài liệu).
-      </p>
-
-      <!-- Saved Gmail accounts -->
-      <div id="auth-gate-saved-section" class="hidden mb-5">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-semibold text-secondary uppercase tracking-wider">Vùng Gmail đã lưu</span>
-          <span id="auth-gate-saved-count" class="mono-num text-xs text-secondary"></span>
-        </div>
-        <div id="auth-gate-accounts-list" class="space-y-2"></div>
-      </div>
-
-      <!-- Instant local Gmail login form -->
-      <form id="form-gate-gmail-login" class="space-y-3" novalidate>
-        <div>
-          <label for="input-gate-email" class="block text-xs font-medium text-secondary mb-1.5">Địa chỉ Gmail</label>
-          <input
-            type="email"
-            id="input-gate-email"
-            autocomplete="email"
-            required
-            placeholder="tenban@gmail.com"
-            class="app-input w-full"
-          >
-        </div>
-        <div>
-          <label for="input-gate-name" class="block text-xs font-medium text-secondary mb-1.5">Tên hiển thị (tùy chọn)</label>
-          <input
-            type="text"
-            id="input-gate-name"
-            maxlength="60"
-            placeholder="VD: Minh Anh · Ôn thi"
-            class="app-input w-full"
-          >
-        </div>
-
-        <div id="gate-legacy-box" class="hidden auth-alert-info">
-          <label class="flex items-start gap-2.5 cursor-pointer">
-            <input type="checkbox" id="chk-gate-migrate-legacy" checked class="accent-radio mt-0.5">
-            <span>
-              <strong class="block text-primary mb-0.5">Phát hiện dữ liệu cũ chưa gắn Gmail</strong>
-              <span id="gate-legacy-summary" class="text-secondary"></span>
-            </span>
-          </label>
-        </div>
-
-        <div id="gate-login-error" class="hidden auth-alert-error" role="alert"></div>
-
-        <button type="submit" class="btn-accent w-full py-2.5 px-4 text-sm font-semibold flex items-center justify-center gap-2">
-          <i data-lucide="log-in" class="w-4 h-4"></i>
-          <span>Vào vùng lưu trữ Gmail</span>
-        </button>
-      </form>
-
-      <div class="auth-divider"><span>hoặc</span></div>
-
-      <!-- Optional real Google Sign-In -->
-      <div class="space-y-2.5">
-        <div id="google-signin-gate-slot" class="flex justify-center min-h-[40px]"></div>
-        <div id="google-signin-gate-notice" class="hidden auth-alert-info"></div>
-
-        <button type="button" id="btn-toggle-gconfig-gate" class="btn-ghost w-full text-xs py-1.5 px-2 flex items-center justify-center gap-1.5">
-          <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
-          <span>Cấu hình Google Sign-In thật (OAuth Client ID)</span>
-        </button>
-
-        <div id="gconfig-panel-gate" class="hidden p-3 rounded-xl border border-white/10 bg-slate-950/50 space-y-2.5">
-          <p class="text-xs text-secondary leading-relaxed">
-            Nhập Google OAuth 2.0 Web Client ID để bật nút đăng nhập Google thật (Authorized JavaScript origin:
-            <code class="mono-num text-primary" data-current-origin></code>).
-          </p>
-          <input type="text" id="input-gclient-gate" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="app-input mono-num text-xs w-full">
-          <div class="flex items-center gap-2">
-            <button type="button" id="btn-save-gclient-gate" class="btn-accent text-xs px-3 py-1.5 font-semibold">Lưu Client ID</button>
-            <button type="button" id="btn-clear-gclient-gate" class="btn-secondary text-xs px-3 py-1.5">Xóa</button>
-          </div>
-        </div>
+  <!-- Guest Data Migration Prompt -->
+  <div id="guest-migrate-modal" class="app-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guest-migrate-title">
+    <div class="glass-card max-w-md w-full p-5 sm:p-6">
+      <h3 id="guest-migrate-title" class="text-base font-bold text-primary mb-2">Tải dữ liệu lên tài khoản</h3>
+      <p id="guest-migrate-message" class="text-xs sm:text-sm text-secondary mb-2"></p>
+      <p id="guest-migrate-summary" class="mono-num text-xs accent-text mb-5"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="btn-decline-guest-migrate" class="btn-secondary px-4 py-2 text-xs sm:text-sm">Không, giữ riêng</button>
+        <button type="button" id="btn-accept-guest-migrate" class="btn-accent px-4 py-2 text-xs sm:text-sm font-semibold">Tải lên &amp; gộp</button>
       </div>
     </div>
   </div>
 
-  <!-- Account Switcher & Storage Manager Modal -->
-  <div id="account-modal" class="auth-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
-    <div class="glass-card auth-panel">
-      <div class="flex items-center justify-between gap-3 mb-4">
-        <div class="flex items-center gap-2 min-w-0">
-          <i data-lucide="mail" class="w-4 h-4 accent-icon shrink-0"></i>
-          <h3 id="account-modal-title" class="text-base sm:text-lg font-bold text-primary truncate">Tài khoản &amp; Vùng lưu trữ</h3>
-        </div>
-        <button type="button" id="btn-close-account-modal" class="icon-btn shrink-0" aria-label="Đóng quản lý tài khoản">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
+  <script type="module" id="selfstudy-app-bridge">
+    window.__selfStudyLoadingFlags = {
+      streak: false,
+      plans: false,
+      unloadedMonths: {}
+    };
 
-      <!-- Current active Gmail summary -->
-      <div class="p-3.5 rounded-xl border border-emerald-400/35 bg-emerald-400/5 mb-4">
-        <div class="flex items-center gap-3">
-          <div id="modal-active-avatar" class="account-avatar account-avatar-lg"></div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2">
-              <span id="modal-active-name" class="text-sm font-semibold text-primary truncate"></span>
-              <span id="modal-active-badge" class="auth-badge-local"></span>
-            </div>
-            <div id="modal-active-email" class="text-xs text-secondary truncate"></div>
-            <div id="modal-active-stats" class="mono-num text-[11px] accent-text mt-1"></div>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-white/10">
-          <button type="button" id="btn-account-logout" class="btn-secondary text-xs px-3 py-1.5 flex items-center gap-1.5">
-            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-            <span>Đăng xuất</span>
-          </button>
-          <button type="button" id="btn-clear-current-data" class="btn-danger-soft text-xs px-3 py-1.5 flex items-center gap-1.5">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            <span>Xóa dữ liệu Gmail này</span>
-          </button>
-        </div>
-      </div>
+    function applyStreakLoadingOverlay() {
+      if (!window.__selfStudyLoadingFlags.streak) return;
+      const streakEl = document.getElementById('header-streak-count');
+      if (streakEl) streakEl.textContent = 'Đang tải…';
+    }
 
-      <!-- Legacy migration banner (if unmigrated legacy data exists) -->
-      <div id="account-legacy-banner" class="hidden auth-alert-info mb-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <strong class="block text-primary">Có dữ liệu cũ chưa gắn Gmail</strong>
-            <span id="account-legacy-summary" class="text-secondary"></span>
-          </div>
-          <button type="button" id="btn-migrate-legacy-now" class="btn-accent text-xs px-3 py-1.5 font-semibold shrink-0">
-            Chuyển vào Gmail hiện tại
-          </button>
-        </div>
-      </div>
-
-      <!-- Other saved Gmail accounts -->
-      <div id="modal-other-accounts-section" class="hidden mb-4">
-        <div class="text-xs font-semibold text-secondary uppercase tracking-wider mb-2">Chuyển nhanh Gmail khác</div>
-        <div id="modal-other-accounts-list" class="space-y-2"></div>
-      </div>
-
-      <!-- Quick switch / add new Gmail -->
-      <form id="form-modal-switch-gmail" class="space-y-2 mb-4" novalidate>
-        <label for="input-modal-switch-email" class="block text-xs font-medium text-secondary">Đăng nhập / tạo vùng Gmail mới</label>
-        <div class="flex gap-2">
-          <input
-            type="email"
-            id="input-modal-switch-email"
-            autocomplete="email"
-            required
-            placeholder="gmail-khac@gmail.com"
-            class="app-input flex-1 min-w-0"
-          >
-          <button type="submit" class="btn-accent px-3.5 py-2 text-xs font-semibold shrink-0">Chuyển</button>
-        </div>
-        <div id="modal-switch-error" class="hidden auth-alert-error" role="alert"></div>
-      </form>
-
-      <div class="auth-divider"><span>Google Sign-In</span></div>
-
-      <div class="space-y-2.5">
-        <div id="google-signin-modal-slot" class="flex justify-center min-h-[40px]"></div>
-        <div id="google-signin-modal-notice" class="hidden auth-alert-info"></div>
-
-        <button type="button" id="btn-toggle-gconfig-modal" class="btn-ghost w-full text-xs py-1.5 px-2 flex items-center justify-center gap-1.5">
-          <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
-          <span>Cấu hình Google Sign-In thật (OAuth Client ID)</span>
-        </button>
-
-        <div id="gconfig-panel-modal" class="hidden p-3 rounded-xl border border-white/10 bg-slate-950/50 space-y-2.5">
-          <p class="text-xs text-secondary leading-relaxed">
-            Nhập Google OAuth 2.0 Web Client ID (Authorized JavaScript origin:
-            <code class="mono-num text-primary" data-current-origin></code>).
-          </p>
-          <input type="text" id="input-gclient-modal" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="app-input mono-num text-xs w-full">
-          <div class="flex items-center gap-2">
-            <button type="button" id="btn-save-gclient-modal" class="btn-accent text-xs px-3 py-1.5 font-semibold">Lưu Client ID</button>
-            <button type="button" id="btn-clear-gclient-modal" class="btn-secondary text-xs px-3 py-1.5">Xóa</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script id="gmail-auth-ui" defer>
-    document.addEventListener('DOMContentLoaded', function () {
-      'use strict';
-
-      var Auth = window.SelfStudyAuth;
-      if (!Auth) return;
-
-      var gisScriptLoaded = false;
-      var gisScriptLoading = false;
-      var gisInitializedClientId = '';
-
-      function escapeAuthHtml(str) {
-        return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function safeAvatarUrl(url) {
-        if (typeof url !== 'string') return '';
-        var trimmed = url.trim();
-        return trimmed.indexOf('https://') === 0 ? trimmed : '';
-      }
-
-      function renderAvatarMarkup(acc) {
-        var pic = safeAvatarUrl(acc && acc.picture);
-        if (pic) {
-          return '<img src="' + escapeAuthHtml(pic) + '" alt="" referrerpolicy="no-referrer">';
-        }
-        var label = (acc && (acc.name || acc.email)) ? String(acc.name || acc.email).trim() : 'G';
-        return escapeAuthHtml(label.charAt(0).toUpperCase() || 'G');
-      }
-
-      function refreshLucide() {
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
+    function applyCalendarLoadingOverlay() {
+      const titleEl = document.getElementById('streak-month-title');
+      if (!titleEl || typeof uiState === 'undefined') return;
+      const mKey = uiState.viewYear + '-' + String(uiState.viewMonth + 1).padStart(2, '0');
+      if (window.__selfStudyLoadingFlags.unloadedMonths[mKey]) {
+        if (!titleEl.textContent.includes('Đang tải')) {
+          titleEl.textContent = titleEl.textContent + ' · Đang tải…';
         }
       }
+    }
 
-      function formatStatsLine(stats) {
-        return stats.sessions + ' phiên · ' + stats.tasks + ' task · ' + stats.docGroups + ' nhóm';
+    function applyPlansLoadingOverlay() {
+      if (!window.__selfStudyLoadingFlags.plans) return;
+      const nodes = document.querySelectorAll('[data-plan-progress]');
+      for (const node of nodes) {
+        node.innerHTML =
+          '<div class="flex items-center justify-between text-xs text-secondary">' +
+            '<span>Tiến độ</span>' +
+            '<span>Đang tải…</span>' +
+          '</div>' +
+          '<div class="progress-track mt-1.5"></div>';
       }
+    }
 
-      function setInlineError(el, msg) {
-        if (!el) return;
-        if (msg) {
-          el.textContent = msg;
-          el.classList.remove('hidden');
-        } else {
-          el.textContent = '';
-          el.classList.add('hidden');
-        }
+    if (typeof window.renderHeader === 'function') {
+      const origRenderHeader = window.renderHeader;
+      window.renderHeader = function () {
+        origRenderHeader.apply(this, arguments);
+        applyStreakLoadingOverlay();
+      };
+    }
+
+    if (typeof window.renderStreakCalendar === 'function') {
+      const origRenderStreakCalendar = window.renderStreakCalendar;
+      window.renderStreakCalendar = function () {
+        origRenderStreakCalendar.apply(this, arguments);
+        applyCalendarLoadingOverlay();
+      };
+    }
+
+    if (typeof window.renderBigPlans === 'function') {
+      const origRenderBigPlans = window.renderBigPlans;
+      window.renderBigPlans = function () {
+        origRenderBigPlans.apply(this, arguments);
+        applyPlansLoadingOverlay();
+      };
+    }
+
+    if (typeof window.updatePlanProgressOnly === 'function') {
+      const origUpdatePlanProgressOnly = window.updatePlanProgressOnly;
+      window.updatePlanProgressOnly = function () {
+        origUpdatePlanProgressOnly.apply(this, arguments);
+        applyPlansLoadingOverlay();
+      };
+    }
+
+    window.__selfStudyBridge = {
+      getStore: () => store,
+      setStore: (next) => { store = next; },
+      getUiState: () => uiState,
+      normalizeStore: normalizeStore,
+      renderAll: renderAll,
+      renderHeader: () => window.renderHeader(),
+      renderTimer: renderTimer,
+      renderStreakCalendar: () => window.renderStreakCalendar(),
+      renderTasks: renderTasks,
+      renderDocuments: renderDocuments,
+      renderBigPlans: () => window.renderBigPlans(),
+      renderDayDetailModal: renderDayDetailModal,
+      renderFooterState: renderFooterState,
+      syncViewMonthToToday: syncViewMonthToToday,
+      showToast: showToast,
+      studyDayKey: studyDayKey
+    };
+  </script>
+
+  <script type="module" id="firebase-sync-module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+    import {
+      initializeFirestore,
+      getFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    // Dán cấu hình Firebase vào đây
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const StoreAPI = window.__selfStudyStorage;
+    const loadingFlags = window.__selfStudyLoadingFlags;
+
+    function isFirebaseConfigured(cfg) {
+      if (!cfg || typeof cfg !== 'object') return false;
+      const required = ['apiKey', 'authDomain', 'projectId', 'appId'];
+      for (const k of required) {
+        const val = String(cfg[k] || '').trim();
+        if (!val || val.startsWith('YOUR_')) return false;
       }
+      return true;
+    }
 
-      function renderSavedAccountCards(container, accounts, options) {
-        if (!container) return;
-        container.innerHTML = '';
-        for (var i = 0; i < accounts.length; i++) {
-          var acc = accounts[i];
-          var stats = Auth.getAccountStats(acc.email);
-          var badgeClass = acc.provider === 'google' ? 'auth-badge-google' : 'auth-badge-local';
-          var badgeText = acc.provider === 'google' ? 'Google' : 'Local';
+    let app = null;
+    let auth = null;
+    let db = null;
+    let provider = null;
 
-          var card = document.createElement('div');
-          card.className = 'account-card';
-          card.innerHTML =
-            '<button type="button" class="account-card-main" data-auth-switch="' + escapeAuthHtml(acc.email) + '">' +
-              '<span class="account-avatar account-avatar-lg">' + renderAvatarMarkup(acc) + '</span>' +
-              '<span class="min-w-0 flex-1">' +
-                '<span class="flex items-center gap-1.5">' +
-                  '<span class="text-sm font-semibold text-primary truncate">' + escapeAuthHtml(acc.name) + '</span>' +
-                  '<span class="' + badgeClass + '">' + badgeText + '</span>' +
-                '</span>' +
-                '<span class="block text-xs text-secondary truncate">' + escapeAuthHtml(acc.email) + '</span>' +
-                '<span class="block mono-num text-[11px] accent-text mt-0.5">' + escapeAuthHtml(formatStatsLine(stats)) + '</span>' +
-              '</span>' +
-            '</button>' +
-            '<button type="button" class="icon-btn shrink-0" data-auth-remove="' + escapeAuthHtml(acc.email) + '" title="Gỡ tài khoản khỏi danh sách">' +
-              '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>' +
-            '</button>';
-
-          container.appendChild(card);
-        }
-        if (options && typeof options.afterRender === 'function') {
-          options.afterRender();
-        }
-      }
-
-      function isHttpOrigin() {
-        return window.location.protocol === 'http:' || window.location.protocol === 'https:';
-      }
-
-      function updateOriginHints() {
-        var originText = isHttpOrigin() ? window.location.origin : 'file:// (cần chạy qua http://localhost hoặc https://)';
-        var nodes = document.querySelectorAll('[data-current-origin]');
-        for (var i = 0; i < nodes.length; i++) {
-          nodes[i].textContent = originText;
-        }
-      }
-
-      function setNotice(el, htmlText) {
-        if (!el) return;
-        if (htmlText) {
-          el.innerHTML = htmlText;
-          el.classList.remove('hidden');
-        } else {
-          el.innerHTML = '';
-          el.classList.add('hidden');
-        }
-      }
-
-      function renderGoogleButtons() {
-        var clientId = Auth.getGoogleClientId();
-        var gateSlot = document.getElementById('google-signin-gate-slot');
-        var modalSlot = document.getElementById('google-signin-modal-slot');
-        var gateNotice = document.getElementById('google-signin-gate-notice');
-        var modalNotice = document.getElementById('google-signin-modal-notice');
-
-        var gateInput = document.getElementById('input-gclient-gate');
-        var modalInput = document.getElementById('input-gclient-modal');
-        if (gateInput) gateInput.value = clientId;
-        if (modalInput) modalInput.value = clientId;
-
-        if (!isHttpOrigin()) {
-          if (gateSlot) gateSlot.innerHTML = '';
-          if (modalSlot) modalSlot.innerHTML = '';
-          var fileMsg = 'Đang mở bằng <code>file://</code>: Google Sign-In thật chỉ hoạt động trên <code>http://localhost</code> hoặc <code>https://</code>. Bạn vẫn có thể đăng nhập Gmail cục bộ ở trên ngay lập tức.';
-          setNotice(gateNotice, fileMsg);
-          setNotice(modalNotice, fileMsg);
-          return;
-        }
-
-        if (!clientId) {
-          if (gateSlot) gateSlot.innerHTML = '';
-          if (modalSlot) modalSlot.innerHTML = '';
-          var noCidMsg = 'Chưa cấu hình Google OAuth Client ID. Bạn có thể dùng đăng nhập Gmail trực tiếp ở trên hoặc bấm nút cấu hình bên dưới để bật Google Sign-In thật.';
-          setNotice(gateNotice, noCidMsg);
-          setNotice(modalNotice, noCidMsg);
-          return;
-        }
-
-        setNotice(gateNotice, '');
-        setNotice(modalNotice, '');
-
-        function mountGisButtons() {
-          if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
-          if (gisInitializedClientId !== clientId) {
-            window.google.accounts.id.initialize({
-              client_id: clientId,
-              callback: handleGoogleCredentialResponse
-            });
-            gisInitializedClientId = clientId;
-          }
-          if (gateSlot) {
-            gateSlot.innerHTML = '';
-            window.google.accounts.id.renderButton(gateSlot, {
-              type: 'standard',
-              theme: 'filled_black',
-              size: 'large',
-              text: 'continue_with',
-              shape: 'pill',
-              width: 280
-            });
-          }
-          if (modalSlot) {
-            modalSlot.innerHTML = '';
-            window.google.accounts.id.renderButton(modalSlot, {
-              type: 'standard',
-              theme: 'filled_black',
-              size: 'large',
-              text: 'continue_with',
-              shape: 'pill',
-              width: 280
-            });
-          }
-        }
-
-        if (gisScriptLoaded) {
-          mountGisButtons();
-          return;
-        }
-
-        if (gisScriptLoading) return;
-        gisScriptLoading = true;
-        var script = document.createElement('script');
-        script.src = 'https://accounts.google.com/gsi/client';
-        script.async = true;
-        script.defer = true;
-        script.onload = function () {
-          gisScriptLoaded = true;
-          gisScriptLoading = false;
-          mountGisButtons();
-        };
-        script.onerror = function () {
-          gisScriptLoading = false;
-          var errMsg = 'Không thể tải Google Identity Services (kiểm tra kết nối mạng hoặc trình chặn quảng cáo). Vui lòng dùng đăng nhập Gmail cục bộ ở trên.';
-          setNotice(gateNotice, errMsg);
-          setNotice(modalNotice, errMsg);
-        };
-        document.head.appendChild(script);
-      }
-
-      function handleGoogleCredentialResponse(response) {
+    if (isFirebaseConfigured(firebaseConfig)) {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      try {
+        db = initializeFirestore(app, {
+          localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+        });
+      } catch (_) {
         try {
-          if (!response || !response.credential) {
-            throw new Error('Không nhận được token từ Google.');
-          }
-          var payload = Auth.decodeJwtPayload(response.credential);
-          if (!payload || !payload.email || !Auth.isValidGmail(payload.email)) {
-            var errMsg = payload && payload.email
-              ? 'Tài khoản "' + payload.email + '" không phải địa chỉ Gmail (@gmail.com).'
-              : 'Không đọc được email Gmail từ tài khoản Google.';
-            setInlineError(document.getElementById('gate-login-error'), errMsg);
-            setInlineError(document.getElementById('modal-switch-error'), errMsg);
-            return;
-          }
-          var chk = document.getElementById('chk-gate-migrate-legacy');
-          var shouldMigrate = Boolean(chk && chk.checked && !Auth.getActiveEmail());
-          Auth.loginWithProfile({
-            email: payload.email,
-            name: payload.name || payload.email.split('@')[0],
-            picture: payload.picture || '',
-            provider: 'google',
-            migrateLegacy: shouldMigrate
+          db = initializeFirestore(app, {
+            localCache: persistentLocalCache()
           });
-        } catch (_) {
-          var fallbackErr = 'Đăng nhập Google thất bại. Vui lòng thử lại hoặc đăng nhập Gmail cục bộ.';
-          setInlineError(document.getElementById('gate-login-error'), fallbackErr);
-          setInlineError(document.getElementById('modal-switch-error'), fallbackErr);
+        } catch (_2) {
+          db = getFirestore(app);
         }
       }
+    }
 
-      function renderGateView() {
-        var gate = document.getElementById('auth-gate-modal');
-        if (!gate) return;
-        gate.classList.remove('hidden');
+    let currentUser = null;
+    let unsubMeta = null;
+    let unsubCurrentMonth = null;
+    let unsubViewedMonth = null;
+    let currentMonthKey = StoreAPI.studyMonthKey(Date.now());
+    let viewedMonthKey = null;
+    let loadedMonths = new Set();
+    let debounceTimerId = null;
+    let isFlushing = false;
+    let syncState = 'synced';
+    let guestMigrateUidPending = null;
 
-        var accounts = Auth.getAccounts();
-        var savedSection = document.getElementById('auth-gate-saved-section');
-        var savedList = document.getElementById('auth-gate-accounts-list');
-        var savedCount = document.getElementById('auth-gate-saved-count');
+    function getBridge() {
+      return window.__selfStudyBridge || null;
+    }
 
-        if (accounts.length > 0) {
-          savedSection.classList.remove('hidden');
-          savedCount.textContent = accounts.length + ' tài khoản';
-          renderSavedAccountCards(savedList, accounts);
-        } else {
-          savedSection.classList.add('hidden');
-          savedList.innerHTML = '';
-        }
-
-        var legacyInfo = Auth.getLegacyDataInfo();
-        var legacyBox = document.getElementById('gate-legacy-box');
-        var legacySummary = document.getElementById('gate-legacy-summary');
-        if (legacyInfo.exists) {
-          legacyBox.classList.remove('hidden');
-          legacySummary.textContent =
-            'Chuyển ' + legacyInfo.sessions + ' phiên học, ' + legacyInfo.tasks + ' task và ' +
-            legacyInfo.docGroups + ' nhóm tài liệu cũ vào Gmail đầu tiên bạn đăng nhập.';
-        } else {
-          legacyBox.classList.add('hidden');
-        }
-
-        refreshLucide();
-        if (accounts.length === 0) {
-          var emailInput = document.getElementById('input-gate-email');
-          if (emailInput) emailInput.focus();
-        }
+    function refreshLucide() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
       }
+    }
 
-      function renderLoggedInHeader(activeEmail) {
-        var btnMenu = document.getElementById('btn-account-menu');
-        var avatarEl = document.getElementById('header-account-avatar');
-        var emailEl = document.getElementById('header-account-email');
-        if (!btnMenu || !avatarEl || !emailEl) return;
+    function escapeHtmlSafe(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
-        var accounts = Auth.getAccounts();
-        var activeAcc = null;
-        for (var i = 0; i < accounts.length; i++) {
-          if (accounts[i].email === activeEmail) {
-            activeAcc = accounts[i];
-            break;
-          }
-        }
-        if (!activeAcc) {
-          activeAcc = { email: activeEmail, name: activeEmail.split('@')[0], picture: '', provider: 'local' };
-        }
-
-        avatarEl.innerHTML = renderAvatarMarkup(activeAcc);
-        emailEl.textContent = activeAcc.email;
-        btnMenu.classList.remove('hidden');
+    function setSyncStatus(state, label) {
+      syncState = state;
+      const pill = document.getElementById('sync-status-pill');
+      const textEl = document.getElementById('sync-status-text');
+      if (!pill || !textEl) return;
+      if (!currentUser) {
+        pill.classList.add('hidden');
+        return;
       }
+      pill.classList.remove('hidden');
+      pill.setAttribute('data-sync-state', state);
+      textEl.textContent = label;
+    }
 
-      function renderAccountModal() {
-        var activeEmail = Auth.getActiveEmail();
-        if (!activeEmail) return;
-        var accounts = Auth.getAccounts();
-        var activeAcc = null;
-        var others = [];
-        for (var i = 0; i < accounts.length; i++) {
-          if (accounts[i].email === activeEmail) {
-            activeAcc = accounts[i];
-          } else {
-            others.push(accounts[i]);
-          }
-        }
-        if (!activeAcc) {
-          activeAcc = { email: activeEmail, name: activeEmail.split('@')[0], picture: '', provider: 'local' };
-        }
-
-        var avatarEl = document.getElementById('modal-active-avatar');
-        var nameEl = document.getElementById('modal-active-name');
-        var emailEl = document.getElementById('modal-active-email');
-        var badgeEl = document.getElementById('modal-active-badge');
-        var statsEl = document.getElementById('modal-active-stats');
-
-        avatarEl.innerHTML = renderAvatarMarkup(activeAcc);
-        nameEl.textContent = activeAcc.name;
-        emailEl.textContent = activeAcc.email;
-        badgeEl.className = activeAcc.provider === 'google' ? 'auth-badge-google' : 'auth-badge-local';
-        badgeEl.textContent = activeAcc.provider === 'google' ? 'Google' : 'Local';
-
-        var stats = Auth.getAccountStats(activeAcc.email);
-        statsEl.textContent = formatStatsLine(stats) + ' · ~' + stats.sizeKb + ' KB';
-
-        var legacyInfo = Auth.getLegacyDataInfo();
-        var legacyBanner = document.getElementById('account-legacy-banner');
-        var legacySummary = document.getElementById('account-legacy-summary');
-        if (legacyInfo.exists) {
-          legacyBanner.classList.remove('hidden');
-          legacySummary.textContent = legacyInfo.sessions + ' phiên học, ' + legacyInfo.tasks + ' task, ' + legacyInfo.docGroups + ' nhóm tài liệu.';
-        } else {
-          legacyBanner.classList.add('hidden');
-        }
-
-        var othersSection = document.getElementById('modal-other-accounts-section');
-        var othersList = document.getElementById('modal-other-accounts-list');
-        if (others.length > 0) {
-          othersSection.classList.remove('hidden');
-          renderSavedAccountCards(othersList, others);
-        } else {
-          othersSection.classList.add('hidden');
-          othersList.innerHTML = '';
-        }
-
-        refreshLucide();
-      }
-
-      function handleAccountListClick(e) {
-        var switchBtn = e.target.closest('[data-auth-switch]');
-        if (switchBtn) {
-          var targetEmail = switchBtn.getAttribute('data-auth-switch');
-          var chk = document.getElementById('chk-gate-migrate-legacy');
-          var shouldMigrate = Boolean(chk && chk.checked && !Auth.getActiveEmail());
-          Auth.loginWithProfile({
-            email: targetEmail,
-            migrateLegacy: shouldMigrate
-          });
-          return;
-        }
-
-        var removeBtn = e.target.closest('[data-auth-remove]');
-        if (removeBtn) {
-          var emailToRemove = removeBtn.getAttribute('data-auth-remove');
-          if (!emailToRemove) return;
-          if (!window.confirm('Gỡ "' + emailToRemove + '" khỏi danh sách và xóa toàn bộ dữ liệu học của Gmail này?')) {
-            return;
-          }
-          Auth.removeAccount(emailToRemove, true);
-          if (Auth.getActiveEmail()) {
-            renderAccountModal();
-          } else {
-            renderGateView();
-          }
-        }
-      }
-
-      // Wire events
-      document.getElementById('auth-gate-accounts-list').addEventListener('click', handleAccountListClick);
-      document.getElementById('modal-other-accounts-list').addEventListener('click', handleAccountListClick);
-
-      document.getElementById('form-gate-gmail-login').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var emailVal = document.getElementById('input-gate-email').value;
-        var nameVal = document.getElementById('input-gate-name').value;
-        var chk = document.getElementById('chk-gate-migrate-legacy');
-        var errBox = document.getElementById('gate-login-error');
-
-        var res = Auth.loginWithProfile({
-          email: emailVal,
-          name: nameVal,
-          provider: 'local',
-          migrateLegacy: Boolean(chk && chk.checked)
-        });
-        if (!res.ok) {
-          setInlineError(errBox, res.error);
-        }
-      });
-
-      document.getElementById('form-modal-switch-gmail').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var emailVal = document.getElementById('input-modal-switch-email').value;
-        var errBox = document.getElementById('modal-switch-error');
-        var res = Auth.loginWithProfile({
-          email: emailVal,
-          provider: 'local',
-          migrateLegacy: false
-        });
-        if (!res.ok) {
-          setInlineError(errBox, res.error);
-        }
-      });
-
-      document.getElementById('btn-account-menu').addEventListener('click', function () {
-        renderAccountModal();
-        document.getElementById('account-modal').classList.remove('hidden');
-        setInlineError(document.getElementById('modal-switch-error'), '');
-      });
-
-      document.getElementById('btn-close-account-modal').addEventListener('click', function () {
-        document.getElementById('account-modal').classList.add('hidden');
-      });
-
-      document.getElementById('account-modal').addEventListener('click', function (e) {
-        if (e.target.id === 'account-modal') {
-          document.getElementById('account-modal').classList.add('hidden');
-        }
-      });
-
-      document.getElementById('btn-account-logout').addEventListener('click', function () {
-        Auth.logout();
-      });
-
-      document.getElementById('btn-clear-current-data').addEventListener('click', function () {
-        var activeEmail = Auth.getActiveEmail();
-        if (!activeEmail) return;
-        if (!window.confirm('Xóa toàn bộ phiên học, task, kế hoạch và tài liệu của "' + activeEmail + '"? Thao tác này không thể hoàn tác.')) {
-          return;
-        }
-        Auth.clearAccountData(activeEmail);
-      });
-
-      document.getElementById('btn-migrate-legacy-now').addEventListener('click', function () {
-        var activeEmail = Auth.getActiveEmail();
-        if (!activeEmail) return;
-        var stats = Auth.getAccountStats(activeEmail);
-        var hasExisting = stats.sessions > 0 || stats.tasks > 0 || stats.docGroups > 0;
-        if (hasExisting && !window.confirm('Gmail "' + activeEmail + '" đã có dữ liệu. Bạn có muốn ghi đè bằng dữ liệu cũ không?')) {
-          return;
-        }
-        if (Auth.migrateLegacyToEmail(activeEmail, true)) {
-          window.location.reload();
-        }
-      });
-
-      function bindGoogleConfigControls(prefix) {
-        var toggleBtn = document.getElementById('btn-toggle-gconfig-' + prefix);
-        var panel = document.getElementById('gconfig-panel-' + prefix);
-        var input = document.getElementById('input-gclient-' + prefix);
-        var saveBtn = document.getElementById('btn-save-gclient-' + prefix);
-        var clearBtn = document.getElementById('btn-clear-gclient-' + prefix);
-
-        if (toggleBtn && panel) {
-          toggleBtn.addEventListener('click', function () {
-            panel.classList.toggle('hidden');
-          });
-        }
-        if (saveBtn && input) {
-          saveBtn.addEventListener('click', function () {
-            Auth.setGoogleClientId(input.value);
-            gisInitializedClientId = '';
-            renderGoogleButtons();
-          });
-        }
-        if (clearBtn && input) {
-          clearBtn.addEventListener('click', function () {
-            input.value = '';
-            Auth.setGoogleClientId('');
-            gisInitializedClientId = '';
-            renderGoogleButtons();
-          });
-        }
-      }
-
-      bindGoogleConfigControls('gate');
-      bindGoogleConfigControls('modal');
-      updateOriginHints();
-
-      var activeEmail = Auth.getActiveEmail();
-      if (activeEmail) {
-        document.documentElement.classList.remove('auth-locked');
-        renderLoggedInHeader(activeEmail);
+    function updateSyncStatusFromFlags(hasPendingWrites, fromCache) {
+      if (!navigator.onLine) {
+        setSyncStatus('offline', 'Offline');
+      } else if (hasPendingWrites || hasLocalPendingDirty() || isFlushing) {
+        setSyncStatus('syncing', 'Đang đồng bộ…');
+      } else if (fromCache && !navigator.onLine) {
+        setSyncStatus('offline', 'Offline');
       } else {
-        document.documentElement.classList.add('auth-locked');
-        renderGateView();
+        setSyncStatus('synced', 'Đã đồng bộ');
+      }
+    }
+
+    function hasLocalPendingDirty() {
+      const pd = StoreAPI.getCanonical().pendingDirty;
+      return Boolean(
+        Object.keys(pd.tasks).length ||
+        Object.keys(pd.plans).length ||
+        Object.keys(pd.docGroups).length ||
+        Object.keys(pd.linkChanges).length ||
+        Object.keys(pd.sessions).length ||
+        pd.breakCount ||
+        pd.settings
+      );
+    }
+
+    function renderCorruptBanner() {
+      const banner = document.getElementById('corrupt-storage-banner');
+      const textEl = document.getElementById('corrupt-storage-text');
+      if (!banner || !textEl) return;
+      const info = StoreAPI.getCorruptState();
+      if (!info) {
+        banner.classList.add('hidden');
+        return;
+      }
+      textEl.textContent =
+        `Phát hiện dữ liệu cục bộ bị hỏng ở "${info.storageKey}". Đã sao lưu nguyên vẹn sang "${info.backupKey}" và khóa ghi đè.`;
+      banner.classList.remove('hidden');
+      refreshLucide();
+    }
+
+    function showPopupNotice(msg) {
+      const box = document.getElementById('auth-popup-notice');
+      const text = document.getElementById('auth-popup-notice-text');
+      if (!box || !text) return;
+      text.textContent = msg;
+      box.classList.remove('hidden');
+      refreshLucide();
+    }
+
+    function renderAuthHeader(user) {
+      const btnSignIn = document.getElementById('btn-google-signin');
+      const userPill = document.getElementById('auth-user-pill');
+      const avatarEl = document.getElementById('auth-user-avatar');
+      const emailEl = document.getElementById('auth-user-email');
+      const guestBanner = document.getElementById('guest-mode-banner');
+      const syncPill = document.getElementById('sync-status-pill');
+
+      if (!user) {
+        if (btnSignIn) btnSignIn.classList.remove('hidden');
+        if (userPill) userPill.classList.add('hidden');
+        if (guestBanner) guestBanner.classList.remove('hidden');
+        if (syncPill) syncPill.classList.add('hidden');
+        refreshLucide();
+        return;
       }
 
-      renderGoogleButtons();
+      if (btnSignIn) btnSignIn.classList.add('hidden');
+      if (userPill) userPill.classList.remove('hidden');
+      if (guestBanner) guestBanner.classList.add('hidden');
+
+      const email = user.email || '';
+      const photo = typeof user.photoURL === 'string' && user.photoURL.startsWith('https://') ? user.photoURL : '';
+      if (avatarEl) {
+        avatarEl.innerHTML = photo
+          ? `<img src="${escapeHtmlSafe(photo)}" alt="" referrerpolicy="no-referrer">`
+          : escapeHtmlSafe((user.displayName || email || 'G').trim().charAt(0).toUpperCase());
+      }
+      if (emailEl) {
+        emailEl.textContent = email;
+      }
+      updateSyncStatusFromFlags(false, false);
       refreshLucide();
-    });
+    }
+
+    function syncBridgeFromCanonical(options = {}) {
+      const bridge = getBridge();
+      if (!bridge) return;
+      const curStore = bridge.getStore();
+      const projected = StoreAPI.projectStoreForApp();
+      projected.timerState = curStore ? curStore.timerState : projected.timerState;
+      const normalized = bridge.normalizeStore(projected);
+      bridge.setStore(normalized);
+
+      if (options.full) {
+        bridge.renderAll();
+        return;
+      }
+
+      const plansSection = document.getElementById('section-plans');
+      const isEditingPlan = plansSection && document.activeElement && plansSection.contains(document.activeElement);
+
+      bridge.renderHeader();
+      bridge.renderTimer();
+      bridge.renderStreakCalendar();
+      bridge.renderTasks();
+      bridge.renderDocuments();
+      bridge.renderDayDetailModal();
+      bridge.renderFooterState();
+      if (!isEditingPlan) {
+        bridge.renderBigPlans();
+      }
+    }
+
+    function clearAllListeners() {
+      if (unsubMeta) { unsubMeta(); unsubMeta = null; }
+      if (unsubCurrentMonth) { unsubCurrentMonth(); unsubCurrentMonth = null; }
+      if (unsubViewedMonth) { unsubViewedMonth(); unsubViewedMonth = null; }
+      if (debounceTimerId) { clearTimeout(debounceTimerId); debounceTimerId = null; }
+      viewedMonthKey = null;
+      loadedMonths.clear();
+      loadingFlags.streak = false;
+      loadingFlags.plans = false;
+      loadingFlags.unloadedMonths = {};
+    }
+
+    function cleanFirestoreValue(obj) {
+      return JSON.parse(JSON.stringify(obj, (_, val) => (val === undefined ? null : val)));
+    }
+
+    async function flushDirtyToCloud() {
+      if (!currentUser || !db || isFlushing) return;
+      if (!navigator.onLine) {
+        setSyncStatus('offline', 'Offline');
+        return;
+      }
+      const canon = StoreAPI.getCanonical();
+      const pd = canon.pendingDirty;
+      const taskIds = Object.keys(pd.tasks);
+      const planKeys = Object.keys(pd.plans);
+      const groupIds = Object.keys(pd.docGroups);
+      const linkGroupIds = Object.keys(pd.linkChanges);
+      const sessIds = Object.keys(pd.sessions);
+      const hasAny = taskIds.length || planKeys.length || groupIds.length || linkGroupIds.length || sessIds.length || pd.breakCount || pd.settings;
+      if (!hasAny) {
+        setSyncStatus('synced', 'Đã đồng bộ');
+        return;
+      }
+
+      isFlushing = true;
+      setSyncStatus('syncing', 'Đang đồng bộ…');
+
+      const snapshotTasks = taskIds.slice();
+      const snapshotPlans = planKeys.slice();
+      const snapshotGroups = groupIds.slice();
+      const snapshotLinks = {};
+      for (const gid of linkGroupIds) {
+        snapshotLinks[gid] = Object.keys(pd.linkChanges[gid] || {});
+      }
+      const snapshotSessions = {};
+      for (const sid of sessIds) {
+        snapshotSessions[sid] = pd.sessions[sid];
+      }
+      const snapshotBreak = pd.breakCount;
+      const snapshotSettings = pd.settings;
+
+      try {
+        const metaPatch = {};
+        if (snapshotTasks.length) {
+          metaPatch.tasks = {};
+          for (const tid of snapshotTasks) {
+            if (canon.tasks[tid]) metaPatch.tasks[tid] = cleanFirestoreValue(canon.tasks[tid]);
+          }
+        }
+        if (snapshotPlans.length) {
+          metaPatch.plans = {};
+          for (const pk of snapshotPlans) {
+            if (canon.plans[pk]) metaPatch.plans[pk] = cleanFirestoreValue(canon.plans[pk]);
+          }
+        }
+        if (snapshotGroups.length || linkGroupIds.length) {
+          metaPatch.docGroups = {};
+          for (const gid of snapshotGroups) {
+            const g = canon.docGroups[gid];
+            if (!g) continue;
+            metaPatch.docGroups[gid] = cleanFirestoreValue({
+              id: g.id,
+              name: g.name,
+              updatedAt: g.updatedAt,
+              deleted: Boolean(g.deleted),
+              links: g.links || {}
+            });
+          }
+          for (const gid of linkGroupIds) {
+            const g = canon.docGroups[gid];
+            if (!g) continue;
+            if (!metaPatch.docGroups[gid]) {
+              metaPatch.docGroups[gid] = { links: {} };
+            } else if (!metaPatch.docGroups[gid].links) {
+              metaPatch.docGroups[gid].links = {};
+            }
+            for (const lid of snapshotLinks[gid]) {
+              if (g.links && g.links[lid]) {
+                metaPatch.docGroups[gid].links[lid] = cleanFirestoreValue(g.links[lid]);
+              }
+            }
+          }
+        }
+        if (snapshotBreak) {
+          metaPatch.breakCount = cleanFirestoreValue(canon.breakCount);
+        }
+        if (snapshotSettings) {
+          metaPatch.settings = cleanFirestoreValue(canon.settings);
+        }
+
+        const monthPatches = {};
+        for (const sid of Object.keys(snapshotSessions)) {
+          const s = canon.sessions[sid];
+          if (!s) continue;
+          const mKey = snapshotSessions[sid] || StoreAPI.studyMonthKey(s.startedAt);
+          if (!monthPatches[mKey]) monthPatches[mKey] = { sessions: {} };
+          monthPatches[mKey].sessions[sid] = cleanFirestoreValue(s);
+          if (!metaPatch.knownMonths) metaPatch.knownMonths = {};
+          metaPatch.knownMonths[mKey] = true;
+        }
+
+        const promises = [];
+        if (Object.keys(metaPatch).length > 0) {
+          const metaRef = doc(db, 'users', currentUser.uid, 'meta', 'state');
+          promises.push(setDoc(metaRef, metaPatch, { merge: true }));
+        }
+        for (const mKey of Object.keys(monthPatches)) {
+          const monthRef = doc(db, 'users', currentUser.uid, 'months', mKey);
+          promises.push(setDoc(monthRef, monthPatches[mKey], { merge: true }));
+        }
+
+        await Promise.all(promises);
+
+        // Xóa cờ dirty cho đúng những phần tử đã đẩy (chỉ khi không có bản mới hơn vừa sửa trong lúc đang gửi)
+        for (const tid of snapshotTasks) {
+          if (!metaPatch.tasks || !metaPatch.tasks[tid] || (canon.tasks[tid] && canon.tasks[tid].updatedAt <= metaPatch.tasks[tid].updatedAt)) {
+            delete pd.tasks[tid];
+          }
+        }
+        for (const pk of snapshotPlans) {
+          if (!metaPatch.plans || !metaPatch.plans[pk] || (canon.plans[pk] && canon.plans[pk].updatedAt <= metaPatch.plans[pk].updatedAt)) {
+            delete pd.plans[pk];
+          }
+        }
+        for (const gid of snapshotGroups) {
+          const sentUpd = metaPatch.docGroups && metaPatch.docGroups[gid] ? metaPatch.docGroups[gid].updatedAt : 0;
+          if (canon.docGroups[gid] && canon.docGroups[gid].updatedAt <= sentUpd) {
+            delete pd.docGroups[gid];
+          }
+        }
+        for (const gid of Object.keys(snapshotLinks)) {
+          const g = canon.docGroups[gid];
+          const sentLinks = metaPatch.docGroups && metaPatch.docGroups[gid] ? (metaPatch.docGroups[gid].links || {}) : {};
+          if (pd.linkChanges[gid]) {
+            for (const lid of snapshotLinks[gid]) {
+              if (!g || !g.links[lid] || !sentLinks[lid] || g.links[lid].updatedAt <= sentLinks[lid].updatedAt) {
+                delete pd.linkChanges[gid][lid];
+              }
+            }
+            if (Object.keys(pd.linkChanges[gid]).length === 0) {
+              delete pd.linkChanges[gid];
+            }
+          }
+        }
+        for (const sid of Object.keys(snapshotSessions)) {
+          const mKey = snapshotSessions[sid];
+          const sentSess = monthPatches[mKey] && monthPatches[mKey].sessions ? monthPatches[mKey].sessions[sid] : null;
+          if (!sentSess || (canon.sessions[sid] && canon.sessions[sid].updatedAt <= sentSess.updatedAt)) {
+            delete pd.sessions[sid];
+          }
+        }
+        if (snapshotBreak && (!metaPatch.breakCount || canon.breakCount.updatedAt <= metaPatch.breakCount.updatedAt)) {
+          pd.breakCount = false;
+        }
+        if (snapshotSettings && (!metaPatch.settings || canon.settings.updatedAt <= metaPatch.settings.updatedAt)) {
+          pd.settings = false;
+        }
+
+        StoreAPI.writeCanonicalNow();
+        isFlushing = false;
+        if (hasLocalPendingDirty()) {
+          scheduleCloudPush();
+        } else {
+          setSyncStatus(navigator.onLine ? 'synced' : 'offline', navigator.onLine ? 'Đã đồng bộ' : 'Offline');
+        }
+      } catch (err) {
+        isFlushing = false;
+        console.warn('Firestore sync error:', err);
+        setSyncStatus(navigator.onLine ? 'error' : 'offline', navigator.onLine ? 'Lỗi đồng bộ' : 'Offline');
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!currentUser || !db) return;
+      if (!navigator.onLine) {
+        setSyncStatus('offline', 'Offline');
+        return;
+      }
+      setSyncStatus('syncing', 'Đang đồng bộ…');
+      if (debounceTimerId) clearTimeout(debounceTimerId);
+      debounceTimerId = setTimeout(() => {
+        debounceTimerId = null;
+        flushDirtyToCloud();
+      }, 1500);
+    }
+
+    StoreAPI.setOnLocalDirty(scheduleCloudPush);
+
+    function prevMonthKey(mKey) {
+      const [y, m] = mKey.split('-').map(Number);
+      if (m === 1) return `${y - 1}-12`;
+      return `${y}-${String(m - 1).padStart(2, '0')}`;
+    }
+
+    async function fetchMonthAndCache(uid, mKey) {
+      if (!db || !uid || !mKey || loadedMonths.has(mKey)) return;
+      try {
+        const snap = await getDoc(doc(db, 'users', uid, 'months', mKey));
+        if (!currentUser || currentUser.uid !== uid) return;
+        loadedMonths.add(mKey);
+        if (snap.exists()) {
+          StoreAPI.mergeRemoteMonth(mKey, snap.data());
+        }
+      } catch (_) {
+        // Offline hoặc cache không có doc này: đánh dấu đã thử để không treo "Đang tải"
+      }
+    }
+
+    function buildDailySecondsInMonth(canon, mKey) {
+      const map = {};
+      const keys = Object.keys(canon.sessions);
+      for (const sid of keys) {
+        const s = canon.sessions[sid];
+        if (!s) continue;
+        const dKey = StoreAPI.computeStudyDayKey(s.startedAt);
+        if (dKey.slice(0, 7) === mKey) {
+          map[dKey] = (map[dKey] || 0) + s.durationSec;
+        }
+      }
+      return map;
+    }
+
+    async function hydrateStreakAndPlansMonths(uid) {
+      if (!db || !uid || !currentUser || currentUser.uid !== uid) return;
+      const canon = StoreAPI.getCanonical();
+      const todayKey = StoreAPI.computeStudyDayKey(Date.now());
+      const curYear = Number(todayKey.slice(0, 4));
+      const curMonthNum = Number(todayKey.slice(5, 7));
+
+      // 1. Tải lùi các tháng cho Streak nếu ngày 1 của tháng đạt >= 30 phút (hoặc hôm nay là ngày 1)
+      let cursorMonth = todayKey.slice(0, 7);
+      for (let step = 0; step < 36; step++) {
+        if (!currentUser || currentUser.uid !== uid) return;
+        if (!loadedMonths.has(cursorMonth)) {
+          await fetchMonthAndCache(uid, cursorMonth);
+        }
+        const daily = buildDailySecondsInMonth(canon, cursorMonth);
+        const day1Key = cursorMonth + '-01';
+        const day1Sec = daily[day1Key] || 0;
+        const shouldCheckPrev = day1Sec >= 1800 || (step === 0 && todayKey === day1Key);
+        if (!shouldCheckPrev) break;
+        cursorMonth = prevMonthKey(cursorMonth);
+        if (!canon.knownMonths[cursorMonth] && step > 0) {
+          // Thử tải thêm 1 tháng trước đề phòng knownMonths chưa kịp cập nhật
+          await fetchMonthAndCache(uid, cursorMonth);
+          const prevDaily = buildDailySecondsInMonth(canon, cursorMonth);
+          const [py, pm] = cursorMonth.split('-').map(Number);
+          const lastDay = new Date(py, pm, 0).getDate();
+          const lastDayKey = `${cursorMonth}-${String(lastDay).padStart(2, '0')}`;
+          if ((prevDaily[lastDayKey] || 0) < 1800) break;
+        }
+      }
+      if (!currentUser || currentUser.uid !== uid) return;
+      loadingFlags.streak = false;
+
+      // 2. Tải các tháng trong năm hiện tại + knownMonths cho Kế hoạch lớn
+      const monthsToLoad = new Set();
+      for (let m = 1; m <= curMonthNum; m++) {
+        monthsToLoad.add(`${curYear}-${String(m).padStart(2, '0')}`);
+      }
+      for (const km of Object.keys(canon.knownMonths)) {
+        if (/^\d{4}-\d{2}$/.test(km)) monthsToLoad.add(km);
+      }
+      await Promise.all(
+        Array.from(monthsToLoad).map((mKey) => fetchMonthAndCache(uid, mKey))
+      );
+      if (!currentUser || currentUser.uid !== uid) return;
+      loadingFlags.plans = false;
+      syncBridgeFromCanonical();
+    }
+
+    function subscribeViewedMonth(uid, mKey) {
+      if (unsubViewedMonth) {
+        unsubViewedMonth();
+        unsubViewedMonth = null;
+      }
+      viewedMonthKey = mKey;
+      if (!db || !uid || !mKey || mKey === currentMonthKey) {
+        delete loadingFlags.unloadedMonths[mKey];
+        const bridge = getBridge();
+        if (bridge) bridge.renderStreakCalendar();
+        return;
+      }
+      if (!loadedMonths.has(mKey)) {
+        loadingFlags.unloadedMonths[mKey] = true;
+        const bridge = getBridge();
+        if (bridge) bridge.renderStreakCalendar();
+      }
+      const ref = doc(db, 'users', uid, 'months', mKey);
+      unsubViewedMonth = onSnapshot(ref, (snap) => {
+        if (!currentUser || currentUser.uid !== uid) return;
+        loadedMonths.add(mKey);
+        delete loadingFlags.unloadedMonths[mKey];
+        if (snap.exists()) {
+          StoreAPI.mergeRemoteMonth(mKey, snap.data());
+        }
+        syncBridgeFromCanonical();
+      }, () => {
+        delete loadingFlags.unloadedMonths[mKey];
+        const bridge = getBridge();
+        if (bridge) bridge.renderStreakCalendar();
+      });
+    }
+
+    function subscribeCurrentMonth(uid, mKey) {
+      if (unsubCurrentMonth) {
+        unsubCurrentMonth();
+        unsubCurrentMonth = null;
+      }
+      currentMonthKey = mKey;
+      if (!db || !uid) return;
+      const ref = doc(db, 'users', uid, 'months', mKey);
+      unsubCurrentMonth = onSnapshot(ref, { includeMetadataChanges: true }, (snap) => {
+        if (!currentUser || currentUser.uid !== uid) return;
+        loadedMonths.add(mKey);
+        delete loadingFlags.unloadedMonths[mKey];
+        if (snap.exists()) {
+          const changed = StoreAPI.mergeRemoteMonth(mKey, snap.data());
+          if (changed) syncBridgeFromCanonical();
+        }
+        updateSyncStatusFromFlags(snap.metadata.hasPendingWrites, snap.metadata.fromCache);
+      }, (err) => {
+        console.warn('Month snapshot error:', err);
+      });
+    }
+
+    function checkGuestMigrationPrompt(user) {
+      if (!user || !user.uid) return;
+      const flagKey = 'selfstudy_guest_migrated_' + user.uid;
+      if (StoreAPI.rawGetItem(flagKey)) return;
+      const summary = StoreAPI.getGuestDataSummary();
+      if (!summary.hasData) return;
+
+      guestMigrateUidPending = user.uid;
+      const msgEl = document.getElementById('guest-migrate-message');
+      const sumEl = document.getElementById('guest-migrate-summary');
+      const modal = document.getElementById('guest-migrate-modal');
+      if (msgEl) msgEl.textContent = `Tải dữ liệu trên máy này lên tài khoản ${user.email || 'Google của bạn'}?`;
+      if (sumEl) sumEl.textContent = `${summary.sessions} phiên học · ${summary.tasks} task · ${summary.docGroups} nhóm tài liệu`;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function attachUserRealtimeSync(user) {
+      if (!db || !user) return;
+      const uid = user.uid;
+      let initialMetaHandled = false;
+
+      loadingFlags.streak = true;
+      loadingFlags.plans = true;
+      syncBridgeFromCanonical();
+
+      const metaRef = doc(db, 'users', uid, 'meta', 'state');
+      unsubMeta = onSnapshot(metaRef, { includeMetadataChanges: true }, (snap) => {
+        if (!currentUser || currentUser.uid !== uid) return;
+        if (snap.exists()) {
+          StoreAPI.mergeRemoteMeta(snap.data());
+        }
+        syncBridgeFromCanonical();
+        updateSyncStatusFromFlags(snap.metadata.hasPendingWrites, snap.metadata.fromCache);
+
+        if (!initialMetaHandled) {
+          initialMetaHandled = true;
+          hydrateStreakAndPlansMonths(uid);
+          checkGuestMigrationPrompt(user);
+          if (hasLocalPendingDirty()) {
+            scheduleCloudPush();
+          }
+        }
+      }, (err) => {
+        console.warn('Meta snapshot error:', err);
+        loadingFlags.streak = false;
+        loadingFlags.plans = false;
+        setSyncStatus(navigator.onLine ? 'error' : 'offline', navigator.onLine ? 'Lỗi đồng bộ' : 'Offline');
+        syncBridgeFromCanonical();
+      });
+
+      const curM = StoreAPI.studyMonthKey(Date.now());
+      subscribeCurrentMonth(uid, curM);
+
+      const bridge = getBridge();
+      if (bridge) {
+        const ui = bridge.getUiState();
+        const vKey = `${ui.viewYear}-${String(ui.viewMonth + 1).padStart(2, '0')}`;
+        if (vKey !== curM) {
+          subscribeViewedMonth(uid, vKey);
+        }
+      }
+    }
+
+    // Theo dõi chuyển tháng theo mốc 04:00
+    setInterval(() => {
+      if (!currentUser || !db) return;
+      const nextMonth = StoreAPI.studyMonthKey(Date.now());
+      if (nextMonth !== currentMonthKey) {
+        subscribeCurrentMonth(currentUser.uid, nextMonth);
+      }
+    }, 30000);
+
+    function initFirebaseSyncUi() {
+      renderCorruptBanner();
+      renderAuthHeader(null);
+
+      // Hook điều hướng lịch tháng để tải dữ liệu tháng đang xem từ Firestore
+      ['btn-prev-month', 'btn-next-month', 'btn-today-month'].forEach((btnId) => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          if (!currentUser || !db) return;
+          const bridge = getBridge();
+          if (!bridge) return;
+          const ui = bridge.getUiState();
+          const vKey = `${ui.viewYear}-${String(ui.viewMonth + 1).padStart(2, '0')}`;
+          if (vKey !== viewedMonthKey) {
+            subscribeViewedMonth(currentUser.uid, vKey);
+          }
+        });
+      });
+
+      // Nút đăng nhập Google (gọi signInWithPopup trực tiếp trong handler click)
+      document.getElementById('btn-google-signin').addEventListener('click', () => {
+        if (!auth || !provider) {
+          const bridge = getBridge();
+          if (bridge) bridge.showToast('Chưa dán cấu hình Firebase trong index.html.');
+          return;
+        }
+        signInWithPopup(auth, provider).catch((err) => {
+          const code = err && err.code ? err.code : '';
+          if (code === 'auth/popup-blocked') {
+            showPopupNotice('Trình duyệt đã chặn cửa sổ đăng nhập Google. Vui lòng cho phép popup cho trang này rồi nhấn Đăng nhập lại.');
+          } else if (code === 'auth/unauthorized-domain') {
+            showPopupNotice(`Tên miền "${window.location.hostname || window.location.origin}" chưa được thêm vào Authorized domains trong Firebase Console.`);
+          } else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+            const bridge = getBridge();
+            if (bridge) bridge.showToast('Đăng nhập Google thất bại. Vui lòng thử lại.');
+          }
+        });
+      });
+
+      // Nút đăng xuất (không trộn dữ liệu giữa hai tài khoản)
+      document.getElementById('btn-google-signout').addEventListener('click', async () => {
+        if (!auth) return;
+        if (currentUser && hasLocalPendingDirty() && navigator.onLine) {
+          await flushDirtyToCloud();
+        }
+        clearAllListeners();
+        currentUser = null;
+        document.getElementById('guest-migrate-modal').classList.add('hidden');
+        const guestStore = StoreAPI.switchActiveUid('');
+        const bridge = getBridge();
+        if (bridge) {
+          bridge.setStore(bridge.normalizeStore(guestStore));
+          bridge.renderAll();
+        }
+        renderAuthHeader(null);
+        renderCorruptBanner();
+        try {
+          await signOut(auth);
+        } catch (err) {
+          console.warn('Sign out warning:', err);
+        }
+      });
+
+      document.getElementById('btn-close-popup-notice').addEventListener('click', () => {
+        document.getElementById('auth-popup-notice').classList.add('hidden');
+      });
+
+      document.getElementById('sync-status-pill').addEventListener('click', () => {
+        if (syncState === 'error' && currentUser && navigator.onLine) {
+          flushDirtyToCloud();
+        }
+      });
+
+      // Guest migration modal
+      document.getElementById('btn-decline-guest-migrate').addEventListener('click', () => {
+        if (guestMigrateUidPending) {
+          StoreAPI.rawSetItem('selfstudy_guest_migrated_' + guestMigrateUidPending, 'declined');
+        }
+        document.getElementById('guest-migrate-modal').classList.add('hidden');
+      });
+
+      document.getElementById('btn-accept-guest-migrate').addEventListener('click', () => {
+        const uid = guestMigrateUidPending || (currentUser && currentUser.uid);
+        if (uid) {
+          StoreAPI.rawSetItem('selfstudy_guest_migrated_' + uid, 'accepted');
+        }
+        document.getElementById('guest-migrate-modal').classList.add('hidden');
+        const merged = StoreAPI.mergeGuestIntoCanonical();
+        if (merged) {
+          syncBridgeFromCanonical({ full: true });
+          scheduleCloudPush();
+          const bridge = getBridge();
+          if (bridge) bridge.showToast('Đã gộp dữ liệu máy này và đang đồng bộ lên tài khoản.');
+        }
+      });
+
+      // Corrupt storage recovery buttons
+      document.getElementById('btn-download-corrupt-backup').addEventListener('click', () => {
+        const info = StoreAPI.getCorruptState();
+        if (!info) return;
+        const blob = new Blob([info.rawText], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${info.backupKey}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      document.getElementById('btn-reset-corrupt-storage').addEventListener('click', () => {
+        const info = StoreAPI.getCorruptState();
+        if (!info) return;
+        StoreAPI.unlockCorruptKey(info.storageKey);
+        const proj = StoreAPI.projectStoreForApp();
+        const bridge = getBridge();
+        if (bridge) {
+          bridge.setStore(bridge.normalizeStore(proj));
+          bridge.renderAll();
+        }
+        renderCorruptBanner();
+      });
+
+      // Online / Offline & visibility flush
+      window.addEventListener('online', () => {
+        if (!currentUser) return;
+        if (hasLocalPendingDirty()) {
+          flushDirtyToCloud();
+        } else {
+          setSyncStatus('synced', 'Đã đồng bộ');
+        }
+      });
+
+      window.addEventListener('offline', () => {
+        if (!currentUser) return;
+        setSyncStatus('offline', 'Offline');
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && currentUser && debounceTimerId && navigator.onLine) {
+          clearTimeout(debounceTimerId);
+          debounceTimerId = null;
+          flushDirtyToCloud();
+        }
+      });
+
+      if (auth) {
+        onAuthStateChanged(auth, (user) => {
+          clearAllListeners();
+          currentUser = user || null;
+          if (!user) {
+            if (StoreAPI.getActiveUid()) {
+              const guestProj = StoreAPI.switchActiveUid('');
+              const bridge = getBridge();
+              if (bridge) {
+                bridge.setStore(bridge.normalizeStore(guestProj));
+                bridge.renderAll();
+              }
+            }
+            renderAuthHeader(null);
+            renderCorruptBanner();
+            return;
+          }
+
+          if (StoreAPI.getActiveUid() !== user.uid) {
+            const userProj = StoreAPI.switchActiveUid(user.uid);
+            const bridge = getBridge();
+            if (bridge) {
+              bridge.setStore(bridge.normalizeStore(userProj));
+              bridge.renderAll();
+            }
+          }
+          renderAuthHeader(user);
+          renderCorruptBanner();
+          attachUserRealtimeSync(user);
+        });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initFirebaseSyncUi);
+    } else {
+      initFirebaseSyncUi();
+    }
   </script>
 </body>
 </html>

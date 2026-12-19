@@ -174,6 +174,360 @@
     .storage-notice-banner.hidden {
       display: none !important;
     }
+
+    /* Kế hoạch lớn: Bố cục 2 cột desktop, xếp dọc mobile, chỉ dùng design token sẵn có */
+    .plans-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .plans-breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8125rem;
+      min-width: 0;
+    }
+
+    .plans-crumb-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 3px 8px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .plans-crumb-btn:hover {
+      color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .plans-crumb-btn.is-active {
+      color: var(--accent);
+      background-color: rgba(var(--accent-rgb), 0.1);
+      border-color: rgba(var(--accent-rgb), 0.28);
+      font-weight: 600;
+    }
+
+    .plans-crumb-sep {
+      color: var(--text-secondary);
+      opacity: 0.55;
+      font-size: 0.8rem;
+      user-select: none;
+    }
+
+    .plans-today-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .plans-today-btn:hover {
+      color: var(--text-primary);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .plans-today-btn.is-away {
+      color: var(--accent);
+      border-color: rgba(var(--accent-rgb), 0.55);
+      background-color: rgba(var(--accent-rgb), 0.1);
+    }
+
+    .plans-vis-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-card);
+      background-color: rgba(255, 255, 255, 0.025);
+    }
+
+    .plans-vis-chip {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background-color: transparent;
+      border: 1px solid var(--border-card);
+      cursor: pointer;
+      transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .plans-vis-chip:hover {
+      color: var(--text-primary);
+    }
+
+    .plans-vis-chip.is-active {
+      color: var(--accent);
+      border-color: rgba(var(--accent-rgb), 0.45);
+      background-color: rgba(var(--accent-rgb), 0.1);
+    }
+
+    .plans-workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 1024px) {
+      .plans-workspace-grid {
+        grid-template-columns: minmax(320px, 5fr) minmax(0, 7fr);
+        gap: 20px;
+        align-items: start;
+      }
+    }
+
+    .plans-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .plans-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-card);
+      background-color: rgba(11, 17, 32, 0.55);
+    }
+
+    .plans-nav-title-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 0;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .plans-nav-title-btn:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      border-color: var(--border-card);
+    }
+
+    .plans-today-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .plans-current-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--accent);
+      background-color: rgba(var(--accent-rgb), 0.12);
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      flex-shrink: 0;
+    }
+
+    .plans-year-popover {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-card);
+      background-color: rgba(11, 17, 32, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .plans-year-chip {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background-color: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-card);
+      cursor: pointer;
+    }
+
+    .plans-year-chip.is-selected {
+      color: #0B1120;
+      background-color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .plans-month-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .plans-month-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-card);
+      background-color: rgba(255, 255, 255, 0.03);
+      text-align: left;
+      min-width: 0;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .plans-month-cell:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .plans-month-cell.is-current-month {
+      border-color: rgba(var(--accent-rgb), 0.45);
+    }
+
+    .plans-month-cell.is-selected {
+      border-color: var(--accent);
+      background-color: rgba(var(--accent-rgb), 0.12);
+    }
+
+    .plans-mini-track {
+      height: 4px;
+      width: 100%;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .plans-mini-fill {
+      height: 100%;
+      background-color: var(--accent);
+      transition: width 200ms ease;
+    }
+
+    .plans-week-card {
+      border-radius: 12px;
+      border: 1px solid var(--border-card);
+      background-color: rgba(11, 17, 32, 0.45);
+      overflow: hidden;
+      transition: border-color 150ms ease, opacity 150ms ease;
+    }
+
+    .plans-week-card.is-current-week {
+      border-color: rgba(var(--accent-rgb), 0.55);
+    }
+
+    .plans-week-card.is-selected-week {
+      border-color: var(--accent);
+    }
+
+    .plans-week-card.is-disabled-week {
+      opacity: 0.42;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .plans-week-header {
+      width: 100%;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .plans-week-header:hover {
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .plans-week-body {
+      padding: 0 12px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .plans-editor-card {
+      border-radius: 12px;
+      border: 1px solid var(--border-card);
+      background-color: rgba(255, 255, 255, 0.03);
+      padding: 12px;
+    }
+
+    .plans-editor-card.is-current-scope {
+      border-color: rgba(var(--accent-rgb), 0.55);
+    }
+
+    .plans-item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background-color: rgba(11, 17, 32, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      min-width: 0;
+    }
+
+    .plans-item-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.8rem;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .plans-item-text.is-done {
+      color: var(--text-secondary);
+      text-decoration: line-through;
+      opacity: 0.72;
+    }
+
+    .plans-fade-enter {
+      animation: plansFadeIn 180ms ease;
+    }
+
+    @keyframes plansFadeIn {
+      from { opacity: 0.45; }
+      to { opacity: 1; }
+    }
   </style>
   <script id="selfstudy-storage-bootstrap">
     (function () {
@@ -325,12 +679,70 @@
         };
       }
 
+      function sanitizePlanItem(item, forceDeleted) {
+        if (!item || typeof item !== 'object') return null;
+        var id = typeof item.id === 'string' && item.id ? item.id : '';
+        var text = typeof item.text === 'string' ? item.text.trim().slice(0, 160) : '';
+        var deleted = Boolean(forceDeleted || item.deleted);
+        if (!id || (!text && !deleted)) return null;
+        return {
+          id: id,
+          text: text,
+          done: Boolean(item.done),
+          updatedAt: Number.isFinite(item.updatedAt) ? Math.round(item.updatedAt) : 0,
+          deleted: deleted
+        };
+      }
+
+      function mergePlanItems(localItems, incomingItems) {
+        var map = {};
+        var order = [];
+        var lists = [Array.isArray(localItems) ? localItems : [], Array.isArray(incomingItems) ? incomingItems : []];
+        for (var li = 0; li < lists.length; li++) {
+          var arr = lists[li];
+          for (var i = 0; i < arr.length; i++) {
+            var it = sanitizePlanItem(arr[i], Boolean(arr[i] && arr[i].deleted));
+            if (!it) continue;
+            var prev = map[it.id];
+            if (!prev) {
+              map[it.id] = it;
+              order.push(it.id);
+            } else if (it.updatedAt >= prev.updatedAt) {
+              map[it.id] = it;
+            }
+          }
+        }
+        var out = [];
+        for (var oi = 0; oi < order.length; oi++) {
+          out.push(map[order[oi]]);
+        }
+        return out;
+      }
+
+      function planItemsSignature(items) {
+        if (!Array.isArray(items) || items.length === 0) return '';
+        var arr = items.slice().sort(function (a, b) {
+          return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+        });
+        var parts = [];
+        for (var i = 0; i < arr.length; i++) {
+          var it = arr[i];
+          parts.push(it.id + ':' + (it.deleted ? '1' : '0') + ':' + (it.done ? '1' : '0') + ':' + it.updatedAt + ':' + it.text);
+        }
+        return parts.join('|');
+      }
+
       function sanitizePlan(p, forceDeleted) {
         if (!p || typeof p !== 'object') return null;
         var target = Number(p.targetHours);
+        var items = [];
+        if (Array.isArray(p.items)) {
+          items = mergePlanItems([], p.items);
+        }
         return {
           title: typeof p.title === 'string' ? p.title.slice(0, 120) : '',
           targetHours: Number.isFinite(target) && target > 0 ? target : 0,
+          items: items,
           updatedAt: Number.isFinite(p.updatedAt) ? Math.round(p.updatedAt) : 0,
           deleted: Boolean(forceDeleted || p.deleted)
         };
@@ -406,10 +818,31 @@
             var pTomb = sanitizePlan(sync.planTombstones[ptk], true);
             if (pTomb) {
               var exP = canon.plans[ptk];
-              if (!exP || pTomb.updatedAt >= exP.updatedAt) {
+              if (!exP) {
                 canon.plans[ptk] = pTomb;
+              } else {
+                var mergedItemsT = mergePlanItems(exP.items, pTomb.items);
+                if (pTomb.updatedAt >= exP.updatedAt) {
+                  canon.plans[ptk] = Object.assign({}, pTomb, { items: mergedItemsT });
+                } else {
+                  canon.plans[ptk].items = mergedItemsT;
+                }
               }
             }
+          }
+        }
+        if (sync.planItemTombstones && typeof sync.planItemTombstones === 'object') {
+          var pitKeys = Object.keys(sync.planItemTombstones);
+          for (var piti = 0; piti < pitKeys.length; piti++) {
+            var pitPk = pitKeys[piti];
+            var pitArr = sync.planItemTombstones[pitPk];
+            if (!Array.isArray(pitArr)) continue;
+            if (!canon.plans[pitPk]) {
+              canon.plans[pitPk] = { title: '', targetHours: 0, items: [], updatedAt: 0, deleted: false };
+            }
+            canon.plans[pitPk].items = mergePlanItems(canon.plans[pitPk].items, pitArr.map(function (x) {
+              return sanitizePlanItem(x, true);
+            }));
           }
         }
 
@@ -561,11 +994,29 @@
           var pk = planKeys[pi];
           var p = canon.plans[pk];
           if (p && !p.deleted) {
-            plansObj[pk] = {
+            var activeItems = [];
+            if (Array.isArray(p.items)) {
+              for (var pii = 0; pii < p.items.length; pii++) {
+                var pit = p.items[pii];
+                if (pit && !pit.deleted) {
+                  activeItems.push({
+                    id: pit.id,
+                    text: pit.text,
+                    done: Boolean(pit.done),
+                    updatedAt: pit.updatedAt || 0
+                  });
+                }
+              }
+            }
+            var planOut = {
               title: p.title,
               targetHours: p.targetHours,
               updatedAt: p.updatedAt
             };
+            if (activeItems.length > 0) {
+              planOut.items = activeItems;
+            }
+            plansObj[pk] = planOut;
           }
         }
 
@@ -646,11 +1097,25 @@
         }
 
         var planTombstones = {};
+        var planItemTombstones = {};
         var pKeys = Object.keys(canon.plans);
         for (var pi = 0; pi < pKeys.length; pi++) {
           var pk = pKeys[pi];
           var p = canon.plans[pk];
-          if (p && p.deleted) planTombstones[pk] = p;
+          if (!p) continue;
+          if (p.deleted) {
+            planTombstones[pk] = p;
+          } else if (Array.isArray(p.items)) {
+            var deletedItems = [];
+            for (var pii = 0; pii < p.items.length; pii++) {
+              if (p.items[pii] && p.items[pii].deleted) {
+                deletedItems.push(p.items[pii]);
+              }
+            }
+            if (deletedItems.length > 0) {
+              planItemTombstones[pk] = deletedItems;
+            }
+          }
         }
 
         var docGroupTombstones = {};
@@ -677,6 +1142,7 @@
         proj._sync = {
           taskTombstones: taskTombstones,
           planTombstones: planTombstones,
+          planItemTombstones: planItemTombstones,
           docGroupTombstones: docGroupTombstones,
           linkTombstones: linkTombstones,
           knownMonths: canon.knownMonths,
@@ -790,7 +1256,7 @@
           }
         }
 
-        // 2. Plans (upsert + tombstones)
+        // 2. Plans (upsert + tombstones cho cả plan và từng checklist item)
         var nextPlanKeys = {};
         if (nextStore.plans && typeof nextStore.plans === 'object' && !Array.isArray(nextStore.plans)) {
           var npKeys = Object.keys(nextStore.plans);
@@ -800,14 +1266,55 @@
             if (!np) continue;
             nextPlanKeys[pk] = true;
             var oldP = canonical.plans[pk];
+            var oldItems = oldP && Array.isArray(oldP.items) ? oldP.items : [];
+            var nextItemsRaw = Array.isArray(np.items) ? np.items : [];
+
+            var oldItemsById = {};
+            for (var oi = 0; oi < oldItems.length; oi++) {
+              if (oldItems[oi] && oldItems[oi].id) oldItemsById[oldItems[oi].id] = oldItems[oi];
+            }
+            var nextItemIds = {};
+            var itemsChanged = false;
+            var updatedItemsArr = [];
+
+            for (var ni = 0; ni < nextItemsRaw.length; ni++) {
+              var nit = sanitizePlanItem(nextItemsRaw[ni], false);
+              if (!nit) continue;
+              nextItemIds[nit.id] = true;
+              var oit = oldItemsById[nit.id];
+              if (!oit || oit.deleted || oit.text !== nit.text || Boolean(oit.done) !== Boolean(nit.done) || nit.updatedAt > oit.updatedAt) {
+                nit.updatedAt = Math.max(nowTs, nit.updatedAt || 0, oit ? (oit.updatedAt || 0) + 1 : 0);
+                nit.deleted = false;
+                itemsChanged = true;
+              } else {
+                nit = Object.assign({}, oit);
+              }
+              updatedItemsArr.push(nit);
+            }
+            for (var oi2 = 0; oi2 < oldItems.length; oi2++) {
+              var curIt = oldItems[oi2];
+              if (!curIt || !curIt.id || nextItemIds[curIt.id]) continue;
+              if (!curIt.deleted) {
+                updatedItemsArr.push(Object.assign({}, curIt, {
+                  deleted: true,
+                  updatedAt: Math.max(nowTs, (curIt.updatedAt || 0) + 1)
+                }));
+                itemsChanged = true;
+              } else {
+                updatedItemsArr.push(curIt);
+              }
+            }
+
             var planModified = !oldP ||
               oldP.deleted ||
               oldP.title !== np.title ||
               oldP.targetHours !== np.targetHours ||
+              itemsChanged ||
               (np.updatedAt > oldP.updatedAt);
             if (planModified) {
               np.updatedAt = Math.max(nowTs, np.updatedAt || 0, oldP ? (oldP.updatedAt || 0) + 1 : 0);
               np.deleted = false;
+              np.items = updatedItemsArr;
               canonical.plans[pk] = np;
               canonical.pendingDirty.plans[pk] = true;
               changed = true;
@@ -1105,17 +1612,29 @@
             var rp = sanitizePlan(remote.plans[rpk], Boolean(remote.plans[rpk] && remote.plans[rpk].deleted));
             if (!rp) continue;
             var lp = canonical.plans[rpk];
-            if (!lp || rp.updatedAt >= lp.updatedAt) {
-              if (!lp ||
-                  lp.deleted !== rp.deleted ||
-                  lp.title !== rp.title ||
-                  lp.targetHours !== rp.targetHours ||
-                  lp.updatedAt !== rp.updatedAt) {
-                canonical.plans[rpk] = rp;
+            if (!lp) {
+              canonical.plans[rpk] = rp;
+              updated = true;
+            } else {
+              var prevSig = planItemsSignature(lp.items);
+              var mergedItemsR = mergePlanItems(lp.items, rp.items);
+              var nextSig = planItemsSignature(mergedItemsR);
+              var itemsUpdatedR = prevSig !== nextSig;
+              if (rp.updatedAt >= lp.updatedAt) {
+                if (lp.deleted !== rp.deleted ||
+                    lp.title !== rp.title ||
+                    lp.targetHours !== rp.targetHours ||
+                    lp.updatedAt !== rp.updatedAt ||
+                    itemsUpdatedR) {
+                  canonical.plans[rpk] = Object.assign({}, rp, { items: mergedItemsR });
+                  updated = true;
+                }
+                if (canonical.pendingDirty.plans[rpk] && !itemsUpdatedR) {
+                  delete canonical.pendingDirty.plans[rpk];
+                }
+              } else if (itemsUpdatedR) {
+                lp.items = mergedItemsR;
                 updated = true;
-              }
-              if (canonical.pendingDirty.plans[rpk] && (!lp || rp.updatedAt >= lp.updatedAt)) {
-                delete canonical.pendingDirty.plans[rpk];
               }
             }
           }
@@ -1299,10 +1818,25 @@
           var gp = guestCanon.plans[pk];
           if (!gp || gp.deleted) continue;
           var cp = canonical.plans[pk];
-          if (!cp || gp.updatedAt > cp.updatedAt) {
-            canonical.plans[pk] = Object.assign({}, gp);
+          if (!cp) {
+            canonical.plans[pk] = JSON.parse(JSON.stringify(gp));
             canonical.pendingDirty.plans[pk] = true;
             mergedAny = true;
+          } else {
+            var gPrevSig = planItemsSignature(cp.items);
+            var gMergedItems = mergePlanItems(cp.items, gp.items);
+            var gItemsDiff = gPrevSig !== planItemsSignature(gMergedItems);
+            if (gp.updatedAt > cp.updatedAt || gItemsDiff) {
+              if (gp.updatedAt > cp.updatedAt) {
+                cp.title = gp.title;
+                cp.targetHours = gp.targetHours;
+                cp.updatedAt = gp.updatedAt;
+                cp.deleted = false;
+              }
+              cp.items = gMergedItems;
+              canonical.pendingDirty.plans[pk] = true;
+              mergedAny = true;
+            }
           }
         }
 
@@ -1749,7 +2283,7 @@
           <span class="text-xs text-secondary">Chế độ thử: <span class="mono-num text-primary">1 giây = 1 phút</span></span>
         </button>
         <span class="text-xs text-secondary opacity-40 hidden sm:inline" aria-hidden="true">·</span>
-        <span id="footer-build-id" class="mono-num text-[11px] text-secondary">build: 2026-12-18 14:55</span>
+        <span id="footer-build-id" class="mono-num text-[11px] text-secondary">build: 2026-12-19 16:15</span>
         <button type="button" id="btn-open-diagnostics" class="btn-ghost text-[11px] px-2 py-1 text-secondary">Chẩn đoán</button>
       </div>
     </footer>
@@ -1853,6 +2387,59 @@
       unloadedMonths: {}
     };
 
+    // Giữ nguyên trường items trên store.plans khi normalizeStore chạy (boot, import JSON, sync)
+    function sanitizeBridgePlanItems(rawItems) {
+      if (!Array.isArray(rawItems)) return [];
+      const seen = new Set();
+      const out = [];
+      for (const it of rawItems) {
+        if (!it || typeof it !== 'object' || it.deleted) continue;
+        const id = typeof it.id === 'string' && it.id ? it.id : '';
+        const text = typeof it.text === 'string' ? it.text.trim().slice(0, 160) : '';
+        if (!id || !text || seen.has(id)) continue;
+        seen.add(id);
+        out.push({
+          id,
+          text,
+          done: Boolean(it.done),
+          updatedAt: Number.isFinite(it.updatedAt) ? Math.round(it.updatedAt) : 0
+        });
+      }
+      return out;
+    }
+
+    if (typeof window.normalizeStore === 'function') {
+      const origNormalizeStore = window.normalizeStore;
+      window.normalizeStore = function (raw, nowTs) {
+        const res = origNormalizeStore.apply(this, arguments);
+        if (raw && raw.plans && typeof raw.plans === 'object' && !Array.isArray(raw.plans)) {
+          for (const [key, val] of Object.entries(raw.plans)) {
+            if (!res.plans[key] || !val || typeof val !== 'object') continue;
+            const items = sanitizeBridgePlanItems(val.items);
+            if (items.length > 0) {
+              res.plans[key].items = items;
+            }
+          }
+        }
+        return res;
+      };
+    }
+
+    // Đồng bộ lại store.plans từ canonical ngay trước khi app.js render lần đầu (giữ items đã lưu)
+    if (window.__selfStudyStorage && typeof store !== 'undefined' && store && store.plans) {
+      const bootProj = window.__selfStudyStorage.projectStoreForApp();
+      if (bootProj && bootProj.plans) {
+        for (const [key, val] of Object.entries(bootProj.plans)) {
+          if (val && Array.isArray(val.items) && val.items.length > 0) {
+            store.plans[key] = {
+              ...(store.plans[key] || { title: '', targetHours: 0, updatedAt: 0 }),
+              ...val
+            };
+          }
+        }
+      }
+    }
+
     function applyStreakLoadingOverlay() {
       if (!window.__selfStudyLoadingFlags.streak) return;
       const streakEl = document.getElementById('header-streak-count');
@@ -1899,27 +2486,800 @@
       };
     }
 
-    if (typeof window.renderBigPlans === 'function') {
-      const origRenderBigPlans = window.renderBigPlans;
-      window.renderBigPlans = function () {
-        origRenderBigPlans.apply(this, arguments);
-        applyPlansLoadingOverlay();
+    // ---- Thiết kế lại "Kế hoạch lớn" (Năm / Tháng / Tuần độc lập với hôm nay) ----
+    function pad2Local(n) {
+      return String(Math.floor(Math.max(0, n))).padStart(2, '0');
+    }
+
+    function escapePlanHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function genPlanItemId() {
+      try {
+        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+          return 'pi-' + crypto.randomUUID();
+        }
+      } catch (_) {
+        // Fallback
+      }
+      return 'pi-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function getTodayPlanParts() {
+      const dayKey = studyDayKey(Date.now());
+      const [y, m, d] = dayKey.split('-').map(Number);
+      const w = weekOfMonth(d);
+      const mm = pad2Local(m);
+      return {
+        year: y,
+        month: m,
+        day: d,
+        week: w,
+        dayKey,
+        yearKey: String(y),
+        monthKey: `${y}-${mm}`,
+        weekKey: `${y}-${mm}-W${w}`
       };
     }
 
+    function getDaysInMonthLocal(year, month1Based) {
+      return new Date(year, month1Based, 0).getDate();
+    }
+
+    function getFiveWeeksMetaLocal(year, month1Based) {
+      const daysInMonth = getDaysInMonthLocal(year, month1Based);
+      const mm = pad2Local(month1Based);
+      const ranges = [
+        { weekNum: 1, startDay: 1, endDay: 7, exists: true },
+        { weekNum: 2, startDay: 8, endDay: 14, exists: true },
+        { weekNum: 3, startDay: 15, endDay: 21, exists: true },
+        { weekNum: 4, startDay: 22, endDay: 28, exists: true },
+        { weekNum: 5, startDay: 29, endDay: daysInMonth, exists: daysInMonth >= 29 }
+      ];
+      return ranges.map((r) => {
+        const key = `${year}-${mm}-W${r.weekNum}`;
+        if (!r.exists) {
+          return {
+            ...r,
+            key,
+            rangeText: `Không có (tháng ${month1Based}/${year} có ${daysInMonth} ngày)`,
+            label: `Tuần 5 · Không có (tháng ${month1Based}/${year} có ${daysInMonth} ngày)`
+          };
+        }
+        const rangeText = r.startDay === r.endDay
+          ? `${pad2Local(r.startDay)}/${mm}/${year}`
+          : `${r.startDay}–${r.endDay}/${mm}/${year}`;
+        return {
+          ...r,
+          key,
+          rangeText,
+          label: `Tuần ${r.weekNum} · ${rangeText}`
+        };
+      });
+    }
+
+    const initToday = getTodayPlanParts();
+    const planView = {
+      viewYear: initToday.year,
+      viewMonth: initToday.month,
+      viewWeek: initToday.week,
+      expandedWeeks: { [initToday.weekKey]: true },
+      yearPickerOpen: false,
+      editingItem: null,
+      showYear: true,
+      showMonth: true,
+      showWeeks: true,
+      animateNext: false,
+      lastObservedDayKey: initToday.dayKey
+    };
+
+    function clampYear(y) {
+      const n = Math.round(Number(y));
+      if (!Number.isFinite(n)) return getTodayPlanParts().year;
+      return Math.max(2000, Math.min(2100, n));
+    }
+
+    function navigatePlans(nextYear, nextMonth, nextWeek, opts = {}) {
+      let y = Math.round(Number(nextYear));
+      let m = Math.round(Number(nextMonth));
+      if (!Number.isFinite(y)) y = planView.viewYear;
+      if (!Number.isFinite(m)) m = planView.viewMonth;
+
+      while (m > 12) {
+        m -= 12;
+        y += 1;
+      }
+      while (m < 1) {
+        m += 12;
+        y -= 1;
+      }
+      y = clampYear(y);
+
+      const daysInMonth = getDaysInMonthLocal(y, m);
+      const maxWeek = daysInMonth >= 29 ? 5 : 4;
+      const today = getTodayPlanParts();
+      let w;
+      if (nextWeek != null && Number.isFinite(Number(nextWeek))) {
+        w = Math.max(1, Math.min(maxWeek, Math.round(Number(nextWeek))));
+      } else if (y === today.year && m === today.month) {
+        w = today.week;
+      } else {
+        w = 1;
+      }
+
+      planView.viewYear = y;
+      planView.viewMonth = m;
+      planView.viewWeek = w;
+      planView.yearPickerOpen = false;
+      planView.editingItem = null;
+      if (opts.expandWeek !== false) {
+        planView.expandedWeeks[`${y}-${pad2Local(m)}-W${w}`] = true;
+      }
+      planView.animateNext = true;
+      window.renderBigPlans();
+    }
+
+    function getPlanRecord(scopeKey) {
+      const rec = store.plans && store.plans[scopeKey];
+      if (!rec || typeof rec !== 'object') {
+        return { title: '', targetHours: 0, items: [], updatedAt: 0 };
+      }
+      return {
+        title: typeof rec.title === 'string' ? rec.title : '',
+        targetHours: Number.isFinite(Number(rec.targetHours)) && Number(rec.targetHours) > 0 ? Number(rec.targetHours) : 0,
+        items: sanitizeBridgePlanItems(rec.items),
+        updatedAt: Number.isFinite(rec.updatedAt) ? rec.updatedAt : 0
+      };
+    }
+
+    function computeMonthCellStats(year, month1Based) {
+      const mm = pad2Local(month1Based);
+      const keys = [
+        `${year}-${mm}`,
+        `${year}-${mm}-W1`,
+        `${year}-${mm}-W2`,
+        `${year}-${mm}-W3`,
+        `${year}-${mm}-W4`,
+        `${year}-${mm}-W5`
+      ];
+      let totalItems = 0;
+      let doneItems = 0;
+      let goalCount = 0;
+      for (const k of keys) {
+        const rec = getPlanRecord(k);
+        if (rec.items.length > 0) {
+          totalItems += rec.items.length;
+          doneItems += rec.items.filter((it) => it.done).length;
+        }
+        if (rec.title.trim() || rec.targetHours > 0) {
+          goalCount += 1;
+        }
+      }
+      const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+      return { totalItems, doneItems, goalCount, pct };
+    }
+
+    function computeScopeSummaryText(scopeKey) {
+      const rec = getPlanRecord(scopeKey);
+      if (rec.items.length > 0) {
+        const done = rec.items.filter((it) => it.done).length;
+        return `${done}/${rec.items.length}`;
+      }
+      if (rec.title.trim()) {
+        return rec.title.trim();
+      }
+      if (rec.targetHours > 0) {
+        return `${formatHoursVN(rec.targetHours)} giờ`;
+      }
+      return 'Trống';
+    }
+
+    function renderPlanEditorBlock({ scopeKey, heading = '', isCurrent = false, currentBadge = '', compact = false }) {
+      const rec = getPlanRecord(scopeKey);
+      const getKeyFn = getPlanScopeGetKeyFn(scopeKey);
+      const prog = computeScopeCurrentProgress(store.sessions, store.plans, scopeKey, getKeyFn);
+      const hoursVal = rec.targetHours > 0 ? String(rec.targetHours) : '';
+      const hasAnyContent = Boolean(rec.title.trim() || rec.targetHours > 0 || rec.items.length > 0);
+      const doneCount = rec.items.filter((it) => it.done).length;
+
+      const itemsListHtml = rec.items.length === 0
+        ? ''
+        : `<div class="space-y-1.5 mt-2">${rec.items.map((item) => {
+            const isEditing = planView.editingItem &&
+              planView.editingItem.scopeKey === scopeKey &&
+              planView.editingItem.itemId === item.id;
+            if (isEditing) {
+              return `
+                <form class="flex items-center gap-1.5" data-plan-item-edit-form data-plan-scope="${escapePlanHtml(scopeKey)}" data-plan-item-id="${escapePlanHtml(item.id)}">
+                  <input
+                    type="text"
+                    name="editText"
+                    value="${escapePlanHtml(item.text)}"
+                    maxlength="160"
+                    required
+                    class="app-input flex-1 min-w-0 text-xs py-1.5 px-2.5"
+                    data-plan-edit-autofocus
+                  >
+                  <button type="submit" class="btn-accent text-xs px-2.5 py-1.5 font-semibold shrink-0">Lưu</button>
+                  <button type="button" class="btn-secondary text-xs px-2 py-1.5 shrink-0" data-plan-item-edit-cancel>Hủy</button>
+                </form>
+              `;
+            }
+            return `
+              <div class="plans-item-row">
+                <input
+                  type="checkbox"
+                  class="task-checkbox w-4 h-4"
+                  data-plan-item-toggle="${escapePlanHtml(item.id)}"
+                  data-plan-scope="${escapePlanHtml(scopeKey)}"
+                  ${item.done ? 'checked' : ''}
+                  aria-label="Đánh dấu hoàn thành ${escapePlanHtml(item.text)}"
+                >
+                <span class="plans-item-text ${item.done ? 'is-done' : ''}">${escapePlanHtml(item.text)}</span>
+                <button type="button" class="btn-ghost p-1 shrink-0" data-plan-item-edit="${escapePlanHtml(item.id)}" data-plan-scope="${escapePlanHtml(scopeKey)}" title="Sửa mục" aria-label="Sửa mục">
+                  <i data-lucide="pencil" class="w-3 h-3"></i>
+                </button>
+                <button type="button" class="btn-ghost p-1 shrink-0" data-plan-item-delete="${escapePlanHtml(item.id)}" data-plan-scope="${escapePlanHtml(scopeKey)}" title="Xóa mục" aria-label="Xóa mục">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            `;
+          }).join('')}</div>`;
+
+      const emptyHintHtml = !hasAnyContent
+        ? `<p class="text-xs text-secondary mt-2">Chưa có kế hoạch — thêm mục đầu tiên</p>`
+        : '';
+
+      const headerHtml = heading
+        ? `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <h3 class="text-sm font-semibold text-primary truncate">${escapePlanHtml(heading)}</h3>
+              ${isCurrent && currentBadge ? `<span class="plans-current-badge"><span class="plans-today-dot"></span>${escapePlanHtml(currentBadge)}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${rec.items.length > 0 ? `<span class="mono-num text-[11px] accent-text">${doneCount}/${rec.items.length}</span>` : ''}
+              <span class="mono-num text-[11px] text-secondary">${escapePlanHtml(scopeKey)}</span>
+            </div>
+          </div>
+        `
+        : '';
+
+      const innerContent = `
+        ${headerHtml}
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input
+            type="text"
+            placeholder="Tên mục tiêu..."
+            value="${escapePlanHtml(rec.title)}"
+            maxlength="120"
+            data-plan-title="${escapePlanHtml(scopeKey)}"
+            class="app-input sm:col-span-8 min-w-0 text-xs sm:text-sm"
+          >
+          <div class="flex items-center gap-1.5 sm:col-span-4 min-w-0">
+            <input
+              type="number"
+              min="0"
+              max="10000"
+              step="0.5"
+              inputmode="decimal"
+              placeholder="Giờ mục tiêu"
+              value="${escapePlanHtml(hoursVal)}"
+              data-plan-hours="${escapePlanHtml(scopeKey)}"
+              class="app-input mono-num flex-1 min-w-0 text-xs sm:text-sm"
+            >
+            <span class="text-xs text-secondary shrink-0">giờ</span>
+          </div>
+        </div>
+        <div class="mt-2.5" data-plan-progress="${escapePlanHtml(scopeKey)}">
+          ${renderPlanProgressMarkup(prog)}
+        </div>
+        ${emptyHintHtml}
+        ${itemsListHtml}
+        <form class="flex gap-2 mt-2.5" data-plan-add-item-form="${escapePlanHtml(scopeKey)}">
+          <input
+            type="text"
+            name="itemText"
+            maxlength="160"
+            placeholder="Thêm mục kế hoạch..."
+            class="app-input flex-1 min-w-0 text-xs py-1.5 px-2.5"
+          >
+          <button type="submit" class="btn-secondary text-xs px-3 py-1.5 font-medium shrink-0 flex items-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Thêm</span>
+          </button>
+        </form>
+      `;
+
+      if (compact) {
+        return `<div class="pt-3">${innerContent}</div>`;
+      }
+      return `<div class="plans-editor-card ${isCurrent ? 'is-current-scope' : ''}">${innerContent}</div>`;
+    }
+
+    function refreshMonthAndWeekBadges(scopeKey) {
+      if (!scopeKey) return;
+      const wCard = document.querySelector(`[data-plan-week-summary="${CSS.escape(scopeKey)}"]`);
+      if (wCard) {
+        wCard.textContent = computeScopeSummaryText(scopeKey);
+      }
+      const matchM = scopeKey.match(/^(\d{4})-(\d{2})/);
+      if (matchM) {
+        const y = Number(matchM[1]);
+        const m = Number(matchM[2]);
+        if (y === planView.viewYear) {
+          const cell = document.querySelector(`[data-plan-month-meta="${m}"]`);
+          const bar = document.querySelector(`[data-plan-month-bar="${m}"]`);
+          const stats = computeMonthCellStats(y, m);
+          if (cell) {
+            cell.textContent = stats.totalItems > 0
+              ? `${stats.doneItems}/${stats.totalItems}`
+              : (stats.goalCount > 0 ? `${stats.goalCount} mục tiêu` : '0 mục');
+          }
+          if (bar) {
+            bar.style.width = `${stats.totalItems > 0 ? stats.pct : (stats.goalCount > 0 ? 15 : 0)}%`;
+          }
+        }
+      }
+    }
+
+    window.renderBigPlans = function () {
+      const section = document.getElementById('section-plans');
+      if (!section) return;
+
+      const today = getTodayPlanParts();
+      if (planView.lastObservedDayKey !== today.dayKey) {
+        planView.lastObservedDayKey = today.dayKey;
+      }
+
+      const vy = planView.viewYear;
+      const vm = planView.viewMonth;
+      const vmPad = pad2Local(vm);
+      const yearKey = String(vy);
+      const monthKey = `${vy}-${vmPad}`;
+      const isAtToday = vy === today.year && vm === today.month && planView.viewWeek === today.week;
+      const isCurrentYear = vy === today.year;
+      const isCurrentMonth = vy === today.year && vm === today.month;
+      const fadeClass = planView.animateNext ? 'plans-fade-enter' : '';
+      planView.animateNext = false;
+
+      // Quick year picker options
+      const yearChoicesSet = new Set([today.year, vy - 2, vy - 1, vy, vy + 1, vy + 2]);
+      for (const k of Object.keys(store.plans || {})) {
+        const mYear = k.match(/^(\d{4})/);
+        if (mYear) yearChoicesSet.add(Number(mYear[1]));
+      }
+      const yearChoices = Array.from(yearChoicesSet)
+        .filter((n) => Number.isFinite(n) && n >= 2000 && n <= 2100)
+        .sort((a, b) => a - b);
+
+      const yearPopoverHtml = planView.yearPickerOpen
+        ? `
+          <div class="plans-year-popover">
+            <div class="flex flex-wrap gap-1.5">
+              ${yearChoices.map((y) => `
+                <button type="button" class="plans-year-chip mono-num ${y === vy ? 'is-selected' : ''}" data-plan-year-pick="${y}">${y}</button>
+              `).join('')}
+            </div>
+            <form class="flex items-center gap-2" data-plan-year-jump-form>
+              <input type="number" name="jumpYear" min="2000" max="2100" step="1" value="${vy}" class="app-input mono-num text-xs py-1.5 px-2.5 w-28" aria-label="Nhập năm cần xem">
+              <button type="submit" class="btn-accent text-xs px-3 py-1.5 font-semibold">Đi</button>
+              <button type="button" class="btn-ghost text-xs px-2 py-1.5" data-plan-year-toggle>Đóng</button>
+            </form>
+          </div>
+        `
+        : '';
+
+      // 12-month grid
+      const monthsGridHtml = Array.from({ length: 12 }, (_, idx) => {
+        const m = idx + 1;
+        const stats = computeMonthCellStats(vy, m);
+        const isSel = m === vm;
+        const isNowM = vy === today.year && m === today.month;
+        const metaText = stats.totalItems > 0
+          ? `${stats.doneItems}/${stats.totalItems}`
+          : (stats.goalCount > 0 ? `${stats.goalCount} mục tiêu` : '0 mục');
+        const barPct = stats.totalItems > 0 ? stats.pct : (stats.goalCount > 0 ? 15 : 0);
+        return `
+          <button type="button" class="plans-month-cell ${isSel ? 'is-selected' : ''} ${isNowM ? 'is-current-month' : ''}" data-plan-select-month="${m}" aria-pressed="${isSel}">
+            <div class="flex items-center justify-between gap-1 w-full">
+              <span class="text-xs font-semibold text-primary truncate">T${m}</span>
+              ${isNowM ? '<span class="plans-today-dot" title="Tháng hiện tại"></span>' : ''}
+            </div>
+            <span class="mono-num text-[11px] ${stats.totalItems > 0 || stats.goalCount > 0 ? 'accent-text' : 'text-secondary'} truncate w-full" data-plan-month-meta="${m}">${escapePlanHtml(metaText)}</span>
+            <div class="plans-mini-track">
+              <div class="plans-mini-fill" data-plan-month-bar="${m}" style="width: ${barPct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // 5 weeks list
+      const weeksMeta = getFiveWeeksMetaLocal(vy, vm);
+      const weeksListHtml = weeksMeta.map((w) => {
+        if (!w.exists) {
+          return `
+            <div class="plans-week-card is-disabled-week" aria-disabled="true">
+              <div class="plans-week-header">
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-medium text-secondary truncate">${escapePlanHtml(w.label)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        const isOpen = Boolean(planView.expandedWeeks[w.key]);
+        const isCurW = w.key === today.weekKey;
+        const isSelW = w.weekNum === planView.viewWeek;
+        const summaryText = computeScopeSummaryText(w.key);
+        return `
+          <div class="plans-week-card ${isCurW ? 'is-current-week' : ''} ${isSelW ? 'is-selected-week' : ''}" data-plan-week-card="${w.weekNum}">
+            <button type="button" class="plans-week-header" data-plan-week-toggle="${escapePlanHtml(w.key)}" data-week-num="${w.weekNum}" aria-expanded="${isOpen}">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <i data-lucide="${isOpen ? 'chevron-down' : 'chevron-right'}" class="w-4 h-4 text-secondary shrink-0"></i>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs sm:text-sm font-semibold text-primary">${escapePlanHtml(w.label)}</span>
+                    ${isCurW ? '<span class="plans-current-badge"><span class="plans-today-dot"></span>Tuần này</span>' : ''}
+                  </div>
+                </div>
+              </div>
+              <span class="mono-num text-[11px] text-secondary truncate max-w-[110px] shrink-0" data-plan-week-summary="${escapePlanHtml(w.key)}">${escapePlanHtml(summaryText)}</span>
+            </button>
+            ${isOpen ? `<div class="plans-week-body">${renderPlanEditorBlock({ scopeKey: w.key, compact: true })}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const allHidden = !planView.showYear && !planView.showMonth && !planView.showWeeks;
+      const existingWeeks = weeksMeta.filter((w) => w.exists);
+      const allWeeksExpanded = existingWeeks.every((w) => planView.expandedWeeks[w.key]);
+
+      const bodyHtml = `
+        <div class="plans-topbar">
+          <nav class="plans-breadcrumb" aria-label="Điều hướng kế hoạch">
+            <button type="button" class="plans-crumb-btn" data-plan-crumb="year">Năm ${vy}</button>
+            <span class="plans-crumb-sep" aria-hidden="true">›</span>
+            <button type="button" class="plans-crumb-btn" data-plan-crumb="month">Tháng ${vm}</button>
+            <span class="plans-crumb-sep" aria-hidden="true">›</span>
+            <button type="button" class="plans-crumb-btn is-active" data-plan-crumb="week">Tuần ${planView.viewWeek}</button>
+          </nav>
+          <button type="button" class="plans-today-btn ${isAtToday ? '' : 'is-away'}" data-plan-go-today>
+            <span class="plans-today-dot"></span>
+            <span>Hôm nay</span>
+          </button>
+        </div>
+
+        <div class="plans-vis-bar">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" class="plans-vis-chip ${planView.showYear ? 'is-active' : ''}" data-plan-vis-toggle="year">Năm</button>
+            <button type="button" class="plans-vis-chip ${planView.showMonth ? 'is-active' : ''}" data-plan-vis-toggle="month">Tháng</button>
+            <button type="button" class="plans-vis-chip ${planView.showWeeks ? 'is-active' : ''}" data-plan-vis-toggle="weeks">Tuần</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${planView.showWeeks ? `<button type="button" class="btn-ghost text-[11px] px-2 py-1" data-plan-weeks-expand-all="${allWeeksExpanded ? '0' : '1'}">${allWeeksExpanded ? 'Thu gọn tuần' : 'Mở tất cả tuần'}</button>` : ''}
+            <button type="button" class="btn-ghost text-[11px] px-2 py-1" data-plan-vis-all="${allHidden ? '1' : '0'}">${allHidden ? 'Hiện tất cả' : 'Ẩn tất cả'}</button>
+          </div>
+        </div>
+
+        <div class="plans-workspace-grid">
+          <!-- Cột trái: Điều hướng Năm + Kế hoạch Năm + Lưới 12 tháng -->
+          <div class="plans-col" id="plans-col-year">
+            <div class="plans-nav-bar">
+              <button type="button" class="icon-btn w-8 h-8" data-plan-year-prev aria-label="Năm trước">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button type="button" class="plans-nav-title-btn mono-num" data-plan-year-toggle aria-expanded="${planView.yearPickerOpen}">
+                <span>${vy}</span>
+                ${isCurrentYear ? '<span class="plans-today-dot" title="Năm hiện tại"></span>' : ''}
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-secondary"></i>
+              </button>
+              <button type="button" class="icon-btn w-8 h-8" data-plan-year-next aria-label="Năm sau">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+            ${yearPopoverHtml}
+            ${planView.showYear ? `<div class="${fadeClass}">${renderPlanEditorBlock({ scopeKey: yearKey, heading: `Kế hoạch năm ${vy}`, isCurrent: isCurrentYear, currentBadge: 'Năm nay' })}</div>` : ''}
+            <div class="plans-month-grid ${fadeClass}" aria-label="Lưới 12 tháng năm ${vy}">
+              ${monthsGridHtml}
+            </div>
+          </div>
+
+          <!-- Cột phải: Điều hướng Tháng + Kế hoạch Tháng + Danh sách 5 Tuần -->
+          <div class="plans-col ${fadeClass}" id="plans-col-month">
+            <div class="plans-nav-bar">
+              <button type="button" class="icon-btn w-8 h-8" data-plan-month-prev aria-label="Tháng trước">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-sm sm:text-base font-bold text-primary truncate">Tháng ${vm} <span class="mono-num text-secondary font-medium">/ ${vy}</span></span>
+                ${isCurrentMonth ? '<span class="plans-today-dot" title="Tháng hiện tại"></span>' : ''}
+              </div>
+              <button type="button" class="icon-btn w-8 h-8" data-plan-month-next aria-label="Tháng sau">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+            ${planView.showMonth ? renderPlanEditorBlock({ scopeKey: monthKey, heading: `Kế hoạch tháng ${vm}/${vy}`, isCurrent: isCurrentMonth, currentBadge: 'Tháng này' }) : ''}
+            ${planView.showWeeks ? `<div class="space-y-2.5" id="plans-weeks-list">${weeksListHtml}</div>` : ''}
+          </div>
+        </div>
+      `;
+
+      section.innerHTML = Collapsible.render({
+        id: 'plans-section',
+        defaultOpen: false,
+        headerClass: 'p-5',
+        innerClass: 'px-5 pb-5 pt-1 border-t border-white/10',
+        triggerHtml: `
+          <i data-lucide="target" class="w-4 h-4 accent-icon shrink-0"></i>
+          <h2 class="text-base font-semibold text-primary">Kế hoạch lớn</h2>
+          <span class="text-xs text-secondary truncate hidden sm:inline">Năm ${vy} · Tháng ${vm}</span>
+        `,
+        bodyHtml
+      });
+
+      refreshIcons();
+      applyPlansLoadingOverlay();
+
+      if (planView.editingItem) {
+        const autoEl = section.querySelector('[data-plan-edit-autofocus]');
+        if (autoEl) {
+          autoEl.focus();
+          try {
+            autoEl.setSelectionRange(autoEl.value.length, autoEl.value.length);
+          } catch (_) {
+            // Ignore
+          }
+        }
+      }
+    };
+
     if (typeof window.updatePlanProgressOnly === 'function') {
       const origUpdatePlanProgressOnly = window.updatePlanProgressOnly;
-      window.updatePlanProgressOnly = function () {
+      window.updatePlanProgressOnly = function (scopeKey) {
         origUpdatePlanProgressOnly.apply(this, arguments);
         applyPlansLoadingOverlay();
+        refreshMonthAndWeekBadges(scopeKey);
       };
+    }
+
+    function bindPlansDelegatedEvents() {
+      const section = document.getElementById('section-plans');
+      if (!section || section.dataset.plansEventsBound === '1') return;
+      section.dataset.plansEventsBound = '1';
+
+      section.addEventListener('click', (e) => {
+        if (e.target.closest('[data-plan-year-prev]')) {
+          navigatePlans(planView.viewYear - 1, planView.viewMonth, planView.viewWeek);
+          return;
+        }
+        if (e.target.closest('[data-plan-year-next]')) {
+          navigatePlans(planView.viewYear + 1, planView.viewMonth, planView.viewWeek);
+          return;
+        }
+        if (e.target.closest('[data-plan-year-toggle]')) {
+          planView.yearPickerOpen = !planView.yearPickerOpen;
+          window.renderBigPlans();
+          return;
+        }
+        const pickYearBtn = e.target.closest('[data-plan-year-pick]');
+        if (pickYearBtn) {
+          navigatePlans(Number(pickYearBtn.getAttribute('data-plan-year-pick')), planView.viewMonth, planView.viewWeek);
+          return;
+        }
+        const monthCell = e.target.closest('[data-plan-select-month]');
+        if (monthCell) {
+          navigatePlans(planView.viewYear, Number(monthCell.getAttribute('data-plan-select-month')), null);
+          return;
+        }
+        if (e.target.closest('[data-plan-month-prev]')) {
+          navigatePlans(planView.viewYear, planView.viewMonth - 1, null);
+          return;
+        }
+        if (e.target.closest('[data-plan-month-next]')) {
+          navigatePlans(planView.viewYear, planView.viewMonth + 1, null);
+          return;
+        }
+        if (e.target.closest('[data-plan-go-today]')) {
+          const today = getTodayPlanParts();
+          navigatePlans(today.year, today.month, today.week);
+          return;
+        }
+        const crumbBtn = e.target.closest('[data-plan-crumb]');
+        if (crumbBtn) {
+          const level = crumbBtn.getAttribute('data-plan-crumb');
+          if (level === 'year') {
+            planView.showYear = true;
+            window.renderBigPlans();
+            document.getElementById('plans-col-year')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          } else if (level === 'month') {
+            planView.showMonth = true;
+            window.renderBigPlans();
+            document.getElementById('plans-col-month')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          } else if (level === 'week') {
+            planView.showWeeks = true;
+            const wk = `${planView.viewYear}-${pad2Local(planView.viewMonth)}-W${planView.viewWeek}`;
+            planView.expandedWeeks[wk] = true;
+            window.renderBigPlans();
+            section.querySelector(`[data-plan-week-card="${planView.viewWeek}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+          return;
+        }
+        const visToggle = e.target.closest('[data-plan-vis-toggle]');
+        if (visToggle) {
+          const key = visToggle.getAttribute('data-plan-vis-toggle');
+          if (key === 'year') planView.showYear = !planView.showYear;
+          if (key === 'month') planView.showMonth = !planView.showMonth;
+          if (key === 'weeks') planView.showWeeks = !planView.showWeeks;
+          window.renderBigPlans();
+          return;
+        }
+        const visAll = e.target.closest('[data-plan-vis-all]');
+        if (visAll) {
+          const show = visAll.getAttribute('data-plan-vis-all') === '1';
+          planView.showYear = show;
+          planView.showMonth = show;
+          planView.showWeeks = show;
+          window.renderBigPlans();
+          return;
+        }
+        const expandAll = e.target.closest('[data-plan-weeks-expand-all]');
+        if (expandAll) {
+          const open = expandAll.getAttribute('data-plan-weeks-expand-all') === '1';
+          const weeks = getFiveWeeksMetaLocal(planView.viewYear, planView.viewMonth);
+          for (const w of weeks) {
+            if (w.exists) planView.expandedWeeks[w.key] = open;
+          }
+          window.renderBigPlans();
+          return;
+        }
+        const weekBtn = e.target.closest('[data-plan-week-toggle]');
+        if (weekBtn) {
+          const wKey = weekBtn.getAttribute('data-plan-week-toggle');
+          const wNum = Number(weekBtn.getAttribute('data-week-num'));
+          planView.viewWeek = wNum;
+          planView.expandedWeeks[wKey] = !planView.expandedWeeks[wKey];
+          planView.animateNext = false;
+          window.renderBigPlans();
+          return;
+        }
+        const editBtn = e.target.closest('[data-plan-item-edit]');
+        if (editBtn) {
+          planView.editingItem = {
+            scopeKey: editBtn.getAttribute('data-plan-scope'),
+            itemId: editBtn.getAttribute('data-plan-item-edit')
+          };
+          window.renderBigPlans();
+          return;
+        }
+        if (e.target.closest('[data-plan-item-edit-cancel]')) {
+          planView.editingItem = null;
+          window.renderBigPlans();
+          return;
+        }
+        const delBtn = e.target.closest('[data-plan-item-delete]');
+        if (delBtn) {
+          const scopeKey = delBtn.getAttribute('data-plan-scope');
+          const itemId = delBtn.getAttribute('data-plan-item-delete');
+          const rec = getPlanRecord(scopeKey);
+          const nextItems = rec.items.filter((it) => it.id !== itemId);
+          store.plans[scopeKey] = {
+            title: rec.title,
+            targetHours: rec.targetHours,
+            items: nextItems,
+            updatedAt: Date.now()
+          };
+          if (planView.editingItem && planView.editingItem.itemId === itemId) {
+            planView.editingItem = null;
+          }
+          saveStore();
+          window.renderBigPlans();
+        }
+      });
+
+      section.addEventListener('change', (e) => {
+        const cb = e.target.closest('[data-plan-item-toggle]');
+        if (!cb) return;
+        const scopeKey = cb.getAttribute('data-plan-scope');
+        const itemId = cb.getAttribute('data-plan-item-toggle');
+        const rec = getPlanRecord(scopeKey);
+        const nowTs = Date.now();
+        const nextItems = rec.items.map((it) => (it.id === itemId ? { ...it, done: cb.checked, updatedAt: nowTs } : it));
+        store.plans[scopeKey] = {
+          title: rec.title,
+          targetHours: rec.targetHours,
+          items: nextItems,
+          updatedAt: nowTs
+        };
+        saveStore();
+        window.renderBigPlans();
+      });
+
+      section.addEventListener('submit', (e) => {
+        const yearJumpForm = e.target.closest('[data-plan-year-jump-form]');
+        if (yearJumpForm) {
+          e.preventDefault();
+          const val = Number(yearJumpForm.elements.jumpYear.value);
+          if (Number.isFinite(val)) {
+            navigatePlans(val, planView.viewMonth, planView.viewWeek);
+          }
+          return;
+        }
+        const addForm = e.target.closest('[data-plan-add-item-form]');
+        if (addForm) {
+          e.preventDefault();
+          const scopeKey = addForm.getAttribute('data-plan-add-item-form');
+          const input = addForm.elements.itemText;
+          const text = String(input.value || '').trim().slice(0, 160);
+          if (!text) return;
+          const rec = getPlanRecord(scopeKey);
+          const nowTs = Date.now();
+          const nextItems = [...rec.items, { id: genPlanItemId(), text, done: false, updatedAt: nowTs }];
+          store.plans[scopeKey] = {
+            title: rec.title,
+            targetHours: rec.targetHours,
+            items: nextItems,
+            updatedAt: nowTs
+          };
+          saveStore();
+          window.renderBigPlans();
+          // Giữ focus vào ô thêm mục của cùng scopeKey để thêm nhanh nhiều mục
+          const nextInput = section.querySelector(`[data-plan-add-item-form="${CSS.escape(scopeKey)}"] input[name="itemText"]`);
+          if (nextInput) nextInput.focus();
+          return;
+        }
+        const editForm = e.target.closest('[data-plan-item-edit-form]');
+        if (editForm) {
+          e.preventDefault();
+          const scopeKey = editForm.getAttribute('data-plan-scope');
+          const itemId = editForm.getAttribute('data-plan-item-id');
+          const text = String(editForm.elements.editText.value || '').trim().slice(0, 160);
+          if (!text) return;
+          const rec = getPlanRecord(scopeKey);
+          const nowTs = Date.now();
+          const nextItems = rec.items.map((it) => (it.id === itemId ? { ...it, text, updatedAt: nowTs } : it));
+          store.plans[scopeKey] = {
+            title: rec.title,
+            targetHours: rec.targetHours,
+            items: nextItems,
+            updatedAt: nowTs
+          };
+          planView.editingItem = null;
+          saveStore();
+          window.renderBigPlans();
+        }
+      });
+
+      // Cập nhật badge tháng/tuần ngay khi sửa title/hours (app.js xử lý lưu & sync)
+      section.addEventListener('input', (e) => {
+        const titleInput = e.target.closest('[data-plan-title]');
+        if (titleInput) {
+          refreshMonthAndWeekBadges(titleInput.getAttribute('data-plan-title'));
+        }
+        const hoursInput = e.target.closest('[data-plan-hours]');
+        if (hoursInput) {
+          refreshMonthAndWeekBadges(hoursInput.getAttribute('data-plan-hours'));
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindPlansDelegatedEvents);
+    } else {
+      bindPlansDelegatedEvents();
     }
 
     window.__selfStudyBridge = {
       getStore: () => store,
       setStore: (next) => { store = next; },
       getUiState: () => uiState,
-      normalizeStore: normalizeStore,
+      normalizeStore: window.normalizeStore,
       renderAll: renderAll,
       renderHeader: () => window.renderHeader(),
       renderTimer: renderTimer,
@@ -1931,7 +3291,9 @@
       renderFooterState: renderFooterState,
       syncViewMonthToToday: syncViewMonthToToday,
       showToast: showToast,
-      studyDayKey: studyDayKey
+      studyDayKey: studyDayKey,
+      getPlanView: () => ({ ...planView }),
+      navigatePlans: navigatePlans
     };
   </script>
 
@@ -1955,7 +3317,7 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-    const BUILD_ID = '2026-12-18 14:55';
+    const BUILD_ID = '2026-12-19 16:15';
 
     // Dán cấu hình Firebase vào đây
     const firebaseConfig = {
